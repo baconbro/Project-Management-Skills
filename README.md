@@ -11,13 +11,14 @@ works in Claude Code, Claude Desktop and Web, Cowork, Codex and other AI agents.
 - **27 skills** that link to each other.
 - **1 research agent**, `options-researcher`, which desk-researches the options for a business
   case and returns a sourced long list (Claude Code and Cowork).
-- **11 helper scripts**: dependency-free Python that does the arithmetic (NPV, PERT,
+- **12 helper scripts**: dependency-free Python that does the arithmetic (NPV, PERT,
   critical path, earned value, Monte Carlo and more).
 - **100+ templates and filled samples** that you can copy.
 - **60+ reference guides**.
-- **A readiness map** for projects that had an outline approved at an earlier gate: one
-  self-contained page that shows which fields of the business case the outline already covers
-  and where the work is.
+- **A readiness map** for the business case: give the skill your outline and supporting
+  documents and it returns one page with a score out of 100, what is missing or unreliable,
+  and a dated plan. Run it again as content arrives and it shows what moved. It never invents
+  content: a field with no source is a gap.
 - **One worked example**, "Helios", that runs through every skill.
 - **Tooling**: a linter, a script test harness and CI that keep the catalog consistent.
 
@@ -62,7 +63,7 @@ combine this with the plugin in the same repository, or each skill loads twice.
 definition, Markdown references, CSV, Markdown and HTML templates, and standard-library Python
 scripts that run locally on the files you give them. There are no hooks, MCP servers or
 executables, and no file in the plugin makes a network call: the scripts work offline and the
-HTML readiness map loads nothing from the network. The only web access is Claude's own: when
+HTML readiness map, which a script writes from your data, loads nothing from the network. The only web access is Claude's own: when
 you ask for desk research on the options of a business case, the `business-case` skill and
 the `options-researcher` agent tell Claude to use its web search and to keep your
 organization's confidential details out of the queries. The agent cannot edit files.
@@ -127,7 +128,7 @@ python .claude/skills/risk-register/scripts/risk_score.py .claude/skills/risk-re
 | Tier | Skill | Phase | What it does | Helper script | Triggers when you say… |
 |---|---|---|---|---|---|
 | 0 · Orchestrator | `senior-pm` | cross-cutting | Triages the project's stage and health, keeps a project-state canvas, recommends waterfall, agile or hybrid, routes to the right skill, and holds the PM glossary and the Helios walkthrough | — | "where do I start", "is my project on track", "waterfall or agile" |
-| 1 · Lifecycle | `project-initiation` | initiation | Takes an idea to a planning-ready project: business case, delivery approach, signed charter, stakeholders, an initiation gate with a recorded verdict, and the kickoff. Where an outline was approved at an earlier gate, maps how far it already covers the business case | — | "start a new project", "initiation gate", "what does our outline still lack for the business case" |
+| 1 · Lifecycle | `project-initiation` | initiation | Takes an idea to a planning-ready project: business case, delivery approach, signed charter, stakeholders, an initiation gate with a recorded verdict, and the kickoff | — | "start a new project", "initiation gate", "what should the kickoff cover" |
 | 1 · Lifecycle | `project-planning` | planning | Builds the integrated plan and baseline in one ordered pass (scope, WBS, make-or-buy, estimates, staffing, schedule, risk, quality, cost, communications, change control) and reconciles the parts for one approval | — | "project management plan", "set the baseline", "reconcile the plan" |
 | 1 · Lifecycle | `project-delivery` | delivery | Runs a baselined project day to day: tracks progress, accepts deliverables, keeps one issue/action/decision/dependency log, escalates, and sets an interim baseline for a running project that has none | `issue_log_check.py` | "track progress against the baseline", "log an issue", "project already running with no baseline" |
 | 1 · Lifecycle | `project-closure` | closure | Gets formal acceptance, hands over to operations, disposes of open items and contracts, reconciles final cost, and runs the post-project review and closure report, including for a cancelled project | — | "close the project", "handover to operations", "cancel the project" |
@@ -141,7 +142,7 @@ python .claude/skills/risk-register/scripts/risk_score.py .claude/skills/risk-re
 | 2 · Discipline | `agile-delivery` | delivery | Runs the backlog, stories, sprints, velocity and burnup, forecasts a release as a range with a cut line, and maps story points onto hybrid baselines | `velocity_forecast.py` | "plan the next sprint", "how many sprints are left", "user stories" |
 | 2 · Discipline | `procurement-management` | cross-cutting | Covers make-or-buy, statements of work, RFI/RFQ/RFP, weighted vendor scoring, contract type and risk allocation, then vendor performance, acceptance and closure | — | "make or buy", "statement of work", "my vendor is late" |
 | 3 · Artifact | `project-charter` | initiation | Writes the charter that authorizes the project, with SMART objectives, PM authority, boundaries and cancellation criteria, and checks the sponsor's sign-off | — | "project charter", "project brief", "cancellation criteria" |
-| 3 · Artifact | `business-case` | initiation | Builds the investment case: desk research of the options with sourced evidence, options against do-nothing, benefits with owners, whole-life cost, NPV/IRR/ROI/payback, sensitivity and the funding decision; as a document or a gate deck | `roi_npv.py` | "business case", "research the options", "NPV", "do-nothing option" |
+| 3 · Artifact | `business-case` | initiation | Builds and scores the investment case: maps the outline and supporting documents onto the case and returns a readiness map with a score out of 100, the gaps and a dated plan, re-run as content arrives; desk research of the options; benefits with owners; whole-life cost; NPV/IRR/ROI/payback and sensitivity; as a document or a gate deck | `readiness_map.py`, `roi_npv.py` | "I passed the first gate with my outline, what now", "business case", "research the options", "NPV" |
 | 3 · Artifact | `scope-and-requirements` | planning | Elicits requirements with MoSCoW priorities and acceptance tests, writes the scope statement, builds the traceability matrix, and runs scope validation | — | "requirements gathering", "scope statement", "is this in scope" |
 | 3 · Artifact | `work-breakdown-structure` | planning | Decomposes scope into work packages (100% rule) with a WBS dictionary, validates and rolls up weights, and exports the packages for estimation | `wbs_validate.py` | "WBS", "work packages", "100% rule" |
 | 3 · Artifact | `estimation` | planning | Estimates with analogous, parametric, PERT, story-point and Delphi techniques, gives P50/P80/P90 commit levels, and runs a PERT-Beta simulation | `pert_estimate.py` | "estimate", "three-point", "P80", "planning poker" |
@@ -181,12 +182,14 @@ output contract:
 - **Output.** `--format table` (the default), `json`, `csv` or `md` (`issue_log_check.py` offers
   table, json and csv). Use `md` to paste into a status report and `json` to feed a pipeline.
 - **Exit codes.** `0` means ok. `1` means a validation failure from a checker (`wbs_validate`,
-  `raci_validate`, `issue_log_check`, `risk_score --check`, `capacity_check --fail-on`). `2`
+  `raci_validate`, `issue_log_check`, `readiness_map`, `risk_score --check`,
+  `capacity_check --fail-on`). `2`
   means bad input, reported as `error: …` on stderr and never as a traceback.
 - **Help.** `--help` documents the columns, formulas and exit codes, with examples.
 
 | Script | Skill | Computes | Notable options |
 |---|---|---|---|
+| `readiness_map.py` | `business-case` | Business case score out of 100 (completeness and evidence), blockers, a dated plan with flags, the change since the last run; writes the readiness page and the draft case. Input is one JSON document or a page it wrote | `--html` `--draft` `--data-out` `--no-history` |
 | `roi_npv.py` | `business-case` | NPV, IRR, ROI, simple and discounted payback, per-option comparison ranked by NPV | `--irr` `--break-even` (switching values) `--sensitivity` `--stress` `--all` |
 | `pert_estimate.py` | `estimation` | PERT mean, standard deviation and variance share per item, P50/P80/P90 commit levels, contingency reserve | `--confidence P80` `--simulate N` `--ids` (one chain) |
 | `critical_path.py` | `project-schedule` | ES/EF/LS/LF, total and free float, every critical path, near-critical tasks, calendar dates, Gantt | `--unit weeks` `--gantt` `--start-date` `--workdays` `--target` `--simulate N` |
@@ -203,6 +206,7 @@ Each command below runs on the bundled Helios sample, from the repo root:
 
 ```bash
 S=.claude/skills
+python $S/business-case/scripts/readiness_map.py $S/business-case/assets/readiness-data-sample.json
 python $S/business-case/scripts/roi_npv.py $S/business-case/assets/cashflows.csv --irr --break-even
 python $S/business-case/scripts/roi_npv.py $S/business-case/assets/cashflows-options-sample.csv
 python $S/estimation/scripts/pert_estimate.py $S/estimation/assets/estimation-worksheet-sample.csv --confidence P80
@@ -276,7 +280,7 @@ tools/build_zips.py     # builds the plugin ZIP and one ZIP per skill into dist/
 
 ```bash
 python tools/lint_skills.py      # conventions: exits non-zero on any error
-python tools/test_scripts.py     # 688 checks across the 11 helper scripts
+python tools/test_scripts.py     # 773 checks across the 12 helper scripts
 ```
 
 Install PyYAML (`python -m pip install pyyaml`) for the same strict frontmatter parsing CI
@@ -318,6 +322,10 @@ uses. Without it the linter falls back to a minimal parser and says so.
 - For the validators and gates (`wbs_validate`, `raci_validate`, `issue_log_check`,
   `risk_score --check`, `capacity_check --fail-on over`), on a deliberately broken input, which
   must exit 1.
+- For `readiness_map`, which reads one JSON document: the Helios score (50, up 16 from 34), a
+  score worked by hand, the page round trip (a page it wrote reads back to the same result,
+  and the bundled sample page is current), unreadable input (exit 2), and data that fails a
+  check, including content with no source (exit 1, nothing written).
 
 ## Conventions and contributing
 

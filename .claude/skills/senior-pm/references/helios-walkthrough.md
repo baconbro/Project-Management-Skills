@@ -42,7 +42,9 @@ stage the user is in. Hand the user one or two skills at a time, not this whole 
 ## Stage 1 — Initiation
 
 **1.1 Is it worth it?** — `business-case`
-- Artifacts: the options were researched first, in
+- Artifacts: the work started from the outline, mapped and scored in the readiness map
+  (`.claude/skills/business-case/assets/readiness-map-sample.html`: 34 out of 100 on the
+  outline alone, 50 two weeks later); the options were researched first, in
   `.claude/skills/business-case/assets/options-long-list-sample.csv` (eight candidates, four
   shortlisted); the Helios figures are in `.claude/skills/business-case/assets/cashflows.csv`
   (the recommended option), `.claude/skills/business-case/assets/cashflows-options-sample.csv`
@@ -394,10 +396,10 @@ though they are not named `-sample`.
 | Skill | Filled Helios data | Blank to copy | Step |
 |---|---|---|---|
 | `senior-pm` | `project-state-sample.md` | `project-state-template.md` | 0, 3.7 |
-| `business-case` | `cashflows.csv`, `cashflows-options-sample.csv`, `benefits-register-sample.csv`, `options-long-list-sample.csv` | `business-case-template.md`, `options-long-list-template.csv`, `gate-business-case-deck-template.md` | 1.1, 4.4 |
+| `business-case` | `cashflows.csv`, `cashflows-options-sample.csv`, `benefits-register-sample.csv`, `options-long-list-sample.csv`, `readiness-data-sample.json`, `readiness-map-sample.html` | `business-case-template.md`, `options-long-list-template.csv`, `gate-business-case-deck-template.md`, `readiness-data-template.json`, `readiness-map-template.html` | 1.1, 4.4 |
 | `project-charter` | `charter-sample.md` | `charter-template.md` | 1.2 |
 | `stakeholder-management` | `stakeholder-register-sample.csv`, `engagement-matrix-sample.md` | `stakeholder-register.csv`, `engagement-matrix.md` | 1.3 |
-| `project-initiation` | `initiation-gate-record-sample.md`, `kickoff-deck-sample.md`, `readiness-map-sample.html` | `initiation-gate-record.md`, `kickoff-deck-outline.md`, `readiness-map-template.html` | 1.4 |
+| `project-initiation` | `initiation-gate-record-sample.md`, `kickoff-deck-sample.md` | `initiation-gate-record.md`, `kickoff-deck-outline.md` | 1.4 |
 | `meeting-management` | `agenda-sample.md`, `action-items-sample.csv`, `decision-log-sample.csv` | `agenda-template.md`, `action-items.csv`, `decision-log.csv` | 1.4, 3.6 |
 | `scope-and-requirements` | `scope-statement-sample.md`, `requirements-traceability-sample.csv` | `scope-statement-template.md`, `requirements-traceability-template.csv` | 2.1, 4.1 |
 | `work-breakdown-structure` | `wbs-sample.csv` | `wbs-template.md`, `wbs-template.csv` | 2.2 |

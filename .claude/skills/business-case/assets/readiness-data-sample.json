@@ -1,0 +1,1645 @@
+{
+ "meta": {
+  "project": "Helios",
+  "eyebrow": "Customer Operations · Business case · Readiness map (sample)",
+  "title": "How ready the Helios business case is",
+  "lede": "The project outline and the documents received since are mapped onto the 32 fields of the business case deck, rated for how much they give and how far they can be relied on, and turned into a score and a dated plan.",
+  "basis_name": "documentation",
+  "from_gate": "Idea approval",
+  "to_gate": "Business case approval",
+  "target_date": "2026-03-20",
+  "assessed_on": "2026-03-02",
+  "assessed_by": "Sam Lee",
+  "caveat": "Sample: Helios is a fictional project. Ratings and effort sizes are a first read to validate with the sponsor.",
+  "week1_starts": "2026-02-16",
+  "weeks": 5,
+  "capacity_days_per_week": 10,
+  "ready_at": 85,
+  "draft_at": 60,
+  "effort_days": {
+   "light": [
+    1,
+    2
+   ],
+   "medium": [
+    3,
+    5
+   ],
+   "heavy": [
+    6,
+    10
+   ]
+  },
+  "summary": "Two weeks of work moved the facts about today: the team, the systems, the benefits and the researched options are now sourced. The decision fields are still open: the options are not compared, running costs and lifespan are unknown, and nothing is planned or budgeted.",
+  "weeks_note": "Week 3 carries the baseline extract, the options analysis and the target design together, and week 4 the cost model, the appraisal and the plan. Both hold more work than the team has.",
+  "fit_note": "The deck has no slide for the financial appraisal. Agree with the sponsor whether NPV, payback and the switching values go on the budget slide or in an appendix.",
+  "method_note": "The outline and the five documents received since were read, then each field and each deliverable was judged against them only. Text under \"What we have\" is paraphrased from the source it cites.",
+  "limits_note": "The three-month ticket extract that sets the formal baseline is not available yet. Effort sizes are indicative.",
+  "run": 2
+ },
+ "documents": [
+  {
+   "id": "DOC1",
+   "name": "Project outline",
+   "date": "2026-02-13",
+   "note": "2 pages by Sam Lee; approved by Dana Okoro"
+  },
+  {
+   "id": "DOC2",
+   "name": "Support Operations monthly ticket reports",
+   "date": "2026-02-23",
+   "note": "November 2025 to January 2026; from Priya Nair's team"
+  },
+  {
+   "id": "DOC3",
+   "name": "Stakeholder interview notes",
+   "date": "2026-02-20",
+   "note": "Sam Lee with Dana Okoro, Priya Nair, Marcus Webb, Hana Sato and Finance"
+  },
+  {
+   "id": "DOC4",
+   "name": "Options long list",
+   "date": "2026-02-27",
+   "note": "Desk research: 8 candidates, 4 shortlisted, every figure with its source"
+  },
+  {
+   "id": "DOC5",
+   "name": "Current systems and processes note",
+   "date": "2026-02-27",
+   "note": "By Ben Adeyemi"
+  },
+  {
+   "id": "DOC6",
+   "name": "Benefits register, draft",
+   "date": "2026-02-20",
+   "note": "Three benefits with owners; from Priya Nair"
+  }
+ ],
+ "points": [
+  {
+   "title": "The facts about today are in. The decision is not.",
+   "text": "Team, systems, benefits and options are now sourced. The comparison of the options, the running costs and the plan are what the score still lacks."
+  },
+  {
+   "title": "Week 3 decides the gate.",
+   "text": "The baseline extract, the options analysis and the target design are all due on 6 March: about 16 days of work for 10 available. Move the target design to start now, or add a second pair of hands."
+  },
+  {
+   "title": "Agree the selection criteria before scoring.",
+   "text": "No deliverable owns the criteria and the field is empty. Set them with Dana Okoro this week, before the options analysis starts."
+  },
+  {
+   "title": "Turn the cost ranges into a cost model.",
+   "text": "The research gives sourced one-off ranges for three options. Running cost and lifespan are still empty for every option, and the budget has no year."
+  },
+  {
+   "title": "Measure the baseline as soon as the extract exists.",
+   "text": "The monthly reports support about 5,000 tickets a month, but the formal baseline is the December to February extract. The appraisal in week 4 cannot start without it."
+  },
+  {
+   "title": "No slack before the gate.",
+   "text": "The last deliverable is due on 2026-03-20, the day the case goes to Dana Okoro. Anything that slips in week 4 moves the gate."
+  }
+ ],
+ "deliverables": [
+  {
+   "id": "D01",
+   "name": "Problem deep dive",
+   "group": "What is the problem, and what is true today",
+   "week": 1,
+   "owner": "Sam Lee",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "light",
+   "have": "Problem statement with volumes and growth from the monthly ticket reports, validated by Dana Okoro.",
+   "from": [
+    "DOC2",
+    "DOC3"
+   ],
+   "missing": [],
+   "weeks": 1
+  },
+  {
+   "id": "D02",
+   "name": "Stakeholder identification",
+   "group": "What is the problem, and what is true today",
+   "week": 1,
+   "owner": "Sam Lee",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "light",
+   "have": "Sponsor, process owner, technical lead and the approvers are named, with who decides and who is consulted.",
+   "from": [
+    "DOC3"
+   ],
+   "missing": [
+    "A subject-matter expert for the Members table."
+   ],
+   "own_section": false,
+   "surfaces": "Indirectly, in Members and Project structure.",
+   "suggestion": "Keep it in the stakeholder register; the deck shows only the named roles.",
+   "weeks": 1
+  },
+  {
+   "id": "D03",
+   "name": "Benefit identification",
+   "group": "What is the problem, and what is true today",
+   "week": 1,
+   "owner": "Priya Nair",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "light",
+   "have": "Three benefits (B001 to B003) with a KPI, a target and an owner each.",
+   "from": [
+    "DOC6"
+   ],
+   "missing": [],
+   "weeks": 1
+  },
+  {
+   "id": "D04",
+   "name": "Baseline metrics",
+   "group": "What is the problem, and what is true today",
+   "week": 3,
+   "owner": "Priya Nair",
+   "status": "in progress",
+   "depends_on": [
+    "D03"
+   ],
+   "readiness": "partial",
+   "effort": "heavy",
+   "have": "Monthly reports give about 5,000 tickets a month, a mean time to resolve of 26 hours and customer satisfaction of 72%.",
+   "from": [
+    "DOC2"
+   ],
+   "missing": [
+    "The three-month extract for December to February as the formal baseline.",
+    "The cost of handling one ticket."
+   ],
+   "note": "The extract can be run from 2 March.",
+   "weeks": 1
+  },
+  {
+   "id": "D05",
+   "name": "Current systems and processes",
+   "group": "What is the problem, and what is true today",
+   "week": 2,
+   "owner": "Ben Adeyemi",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "medium",
+   "have": "A current-state note: the three systems, how they connect, the two processes and their owner.",
+   "from": [
+    "DOC5"
+   ],
+   "missing": [],
+   "weeks": 1
+  },
+  {
+   "id": "D06",
+   "name": "Options research",
+   "group": "What could solve it",
+   "week": 2,
+   "owner": "Sam Lee",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "heavy",
+   "have": "Eight candidates researched across every option family; four shortlisted; each figure with a source, a date and a confidence rating.",
+   "from": [
+    "DOC4"
+   ],
+   "missing": [],
+   "weeks": 1
+  },
+  {
+   "id": "D07",
+   "name": "Options analysis",
+   "group": "What could solve it",
+   "week": 3,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [
+    "D06"
+   ],
+   "readiness": "thin",
+   "effort": "medium",
+   "have": "The long list gives the shortlist and the evidence. Nothing is compared yet.",
+   "from": [
+    "DOC4"
+   ],
+   "missing": [
+    "Selection criteria, agreed before scoring.",
+    "Three options compared on the same rows and the same basis.",
+    "A recommendation and the reason for it."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D08",
+   "name": "Recommended solution and target design",
+   "group": "What could solve it",
+   "week": 3,
+   "owner": "Ben Adeyemi",
+   "status": "not started",
+   "depends_on": [
+    "D07"
+   ],
+   "readiness": "thin",
+   "effort": "medium",
+   "have": "A one-paragraph idea of a portal with sign-in, order status and help articles.",
+   "from": [
+    "DOC1 section 3"
+   ],
+   "missing": [
+    "What is in and out of scope.",
+    "Phases and what each one delivers.",
+    "The target design, including sign-in through the existing identity provider."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D09",
+   "name": "Risks, assumptions and constraints",
+   "group": "Is it worth it, and what could go wrong",
+   "week": 4,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [],
+   "readiness": "partial",
+   "effort": "light",
+   "have": "Three risks are listed (identity integration, adoption, team capacity) and three constraints appear in the text (six months, a budget ceiling, the existing identity provider).",
+   "from": [
+    "DOC1 section 4"
+   ],
+   "missing": [
+    "Probability, impact and an owner for each risk.",
+    "An explicit list of assumptions, each with someone who validates it.",
+    "Risks specific to each option."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D10",
+   "name": "Whole-life cost",
+   "group": "Is it worth it, and what could go wrong",
+   "week": 4,
+   "owner": "Finance",
+   "status": "not started",
+   "depends_on": [
+    "D07"
+   ],
+   "readiness": "thin",
+   "effort": "medium",
+   "have": "Sourced one-off cost ranges for the shortlisted options.",
+   "from": [
+    "DOC4"
+   ],
+   "missing": [
+    "Running cost by year for each option.",
+    "The cost of the status quo.",
+    "The lifespan of each option."
+   ],
+   "own_section": false,
+   "surfaces": "The OPEX, CAPEX and lifespan rows on the options slide, and the Project budget slide.",
+   "suggestion": "Add a cost view by year for each option, or state that the budget workbook carries it.",
+   "weeks": 1
+  },
+  {
+   "id": "D11",
+   "name": "Benefit quantification and appraisal",
+   "group": "Is it worth it, and what could go wrong",
+   "week": 4,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [
+    "D04",
+    "D10"
+   ],
+   "readiness": "missing",
+   "effort": "medium",
+   "have": "",
+   "from": [],
+   "missing": [
+    "A money value for each cashable benefit.",
+    "NPV, IRR and payback for each option.",
+    "Sensitivity: what happens if adoption is slower."
+   ],
+   "note": "Cannot start before the baselines (week 3) and the cost model (week 4).",
+   "own_section": false,
+   "surfaces": "Nowhere. Expected benefits asks for KPIs and values, with no line for money.",
+   "suggestion": "Add NPV, payback and the switching values to the budget slide or to an appendix slide.",
+   "weeks": 1
+  },
+  {
+   "id": "D12",
+   "name": "Resources, timeline and governance",
+   "group": "Can we deliver it, and is the case ready",
+   "week": 4,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [
+    "D08"
+   ],
+   "readiness": "thin",
+   "effort": "medium",
+   "have": "A wish to be live within six months of approval. The sponsor is named.",
+   "from": [
+    "DOC1 sections 3 and 4"
+   ],
+   "missing": [
+    "Phases and milestones.",
+    "Effort by role and by period.",
+    "Steering committee members, and how decisions are escalated."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D13",
+   "name": "Business case assembly",
+   "group": "Can we deliver it, and is the case ready",
+   "week": 5,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [
+    "D07",
+    "D10",
+    "D11",
+    "D12"
+   ],
+   "readiness": "missing",
+   "effort": "medium",
+   "have": "",
+   "from": [],
+   "missing": [
+    "Assembly of the deck.",
+    "A consistency check across numbers, scope and timeline.",
+    "The decision slide."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D14",
+   "name": "Challenge review",
+   "group": "Can we deliver it, and is the case ready",
+   "week": 5,
+   "owner": "Marcus Webb",
+   "status": "not started",
+   "depends_on": [
+    "D13"
+   ],
+   "readiness": "missing",
+   "effort": "light",
+   "have": "",
+   "from": [],
+   "missing": [
+    "A hostile read by people outside the team.",
+    "The hardest questions on cost, options and capacity.",
+    "A revision list and a rehearsal."
+   ],
+   "weeks": 1
+  }
+ ],
+ "sections": [
+  {
+   "ref": "Slide 3",
+   "name": "Project",
+   "fields": [
+    {
+     "id": "3.1",
+     "name": "Name",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Helios customer self-service portal.",
+     "from": [
+      "DOC1 title"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": []
+    },
+    {
+     "id": "3.2",
+     "name": "Business area",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Customer Operations.",
+     "from": [
+      "DOC1 title"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": []
+    },
+    {
+     "id": "3.3",
+     "name": "Members",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Sponsor: Dana Okoro. Project manager: Sam Lee. Process owner: Priya Nair. Technical lead and architect: Ben Adeyemi.",
+     "from": [
+      "DOC3"
+     ],
+     "issues": [],
+     "missing": [
+      "Subject-matter expert."
+     ],
+     "produced_by": [
+      "D02",
+      "D12"
+     ]
+    },
+    {
+     "id": "3.4",
+     "name": "Development / maintenance",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "New development, confirmed by Dana Okoro on 2026-02-20.",
+     "from": [
+      "DOC3"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": []
+    }
+   ]
+  },
+  {
+   "ref": "Slide 4",
+   "name": "Context",
+   "fields": [
+    {
+     "id": "4.1",
+     "name": "Current system",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Agents handle tickets in the ticketing system; order data sits in the order-management system; customers sign in through the existing identity provider. The note shows how the three connect.",
+     "from": [
+      "DOC5"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D05"
+     ]
+    },
+    {
+     "id": "4.2",
+     "name": "Technical / functional obsolescence",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Tickets of the two types grew by about 8% over the last year and are all handled by hand.",
+     "from": [
+      "DOC2"
+     ],
+     "issues": [],
+     "missing": [
+      "What the current tools cannot do, as one list."
+     ],
+     "produced_by": [
+      "D01",
+      "D05"
+     ]
+    },
+    {
+     "id": "4.3",
+     "name": "Main processes affected",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Password reset and order-status enquiry, both owned by Priya Nair.",
+     "from": [
+      "DOC5",
+      "DOC3"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D05",
+      "D02"
+     ]
+    },
+    {
+     "id": "4.4",
+     "name": "Objectives",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Cut password-reset and order-status tickets by 50% within 6 months of launch.",
+     "from": [
+      "DOC1 section 2"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D01",
+      "D03"
+     ]
+    },
+    {
+     "id": "4.5",
+     "name": "Expected results",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "unverified",
+     "have": "Targets for three results: 50% fewer tickets of the two types, time to resolve from 26 hours to instant for self-service, customer satisfaction from 72% to 80%.",
+     "from": [
+      "DOC6"
+     ],
+     "issues": [],
+     "missing": [
+      "Measured baselines behind the targets (week 3)."
+     ],
+     "produced_by": [
+      "D03",
+      "D04"
+     ]
+    },
+    {
+     "id": "4.6",
+     "name": "Strategic alignment",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "The Customer Operations goal of lower customer effort and lower cost to serve.",
+     "from": [
+      "DOC1 section 1"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D01"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 5",
+   "name": "Options of solutions",
+   "fields": [
+    {
+     "id": "5.1",
+     "name": "Description",
+     "weight": 2,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Four shortlisted options: do nothing, an FAQ page with reply macros, build a self-service portal, buy a SaaS portal. Four other candidates were rejected, each with a reason.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "The options written up for the slide.",
+      "Which alternative is shown as option 2."
+     ],
+     "produced_by": [
+      "D06",
+      "D07"
+     ]
+    },
+    {
+     "id": "5.2",
+     "name": "Main opportunities",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "unverified",
+     "have": "Benefit evidence is recorded for each shortlisted option.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "Opportunities compared on the same rows."
+     ],
+     "produced_by": [
+      "D06",
+      "D07"
+     ]
+    },
+    {
+     "id": "5.3",
+     "name": "Main risks and disadvantages",
+     "weight": 1,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "The long list gives the main drawback of each rejected candidate; nothing yet for the shortlisted ones.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "Risks for each shortlisted option, on the same scale."
+     ],
+     "produced_by": [
+      "D07",
+      "D09"
+     ]
+    },
+    {
+     "id": "5.4",
+     "name": "Impact on benefits",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "Evidence per option: 40 to 60% fewer contacts for a portal (independent benchmark), 30 to 40% for the SaaS portal (independent review), 3 to 4% for the FAQ page (internal pilot).",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "The effect of each option on the 50% target, and when it arrives."
+     ],
+     "produced_by": [
+      "D07",
+      "D03",
+      "D11"
+     ]
+    },
+    {
+     "id": "5.5",
+     "name": "Timeline",
+     "weight": 1,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "A wish to be live within six months, for the portal idea.",
+     "from": [
+      "DOC1 section 3"
+     ],
+     "issues": [],
+     "missing": [
+      "A timeline for each option."
+     ],
+     "produced_by": [
+      "D07",
+      "D12"
+     ]
+    },
+    {
+     "id": "5.6",
+     "name": "OPEX",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "A yearly subscription is noted for the SaaS portal. No amount is given for any option.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "Running cost per year for each option.",
+      "Today's running cost for the status quo."
+     ],
+     "produced_by": [
+      "D10"
+     ]
+    },
+    {
+     "id": "5.7",
+     "name": "CAPEX",
+     "weight": 2,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Sourced one-off ranges: build $450,000 to $550,000; SaaS portal $220,000 to $280,000; FAQ page $30,000 to $50,000.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "One figure per option with its basis, agreed with Finance."
+     ],
+     "produced_by": [
+      "D10"
+     ]
+    },
+    {
+     "id": "5.8",
+     "name": "Lifespan",
+     "weight": 1,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "The expected life of each option."
+     ],
+     "produced_by": [
+      "D10",
+      "D08"
+     ],
+     "from": [],
+     "quality": null
+    }
+   ]
+  },
+  {
+   "ref": "Slide 6",
+   "name": "Recommended solution",
+   "fields": [
+    {
+     "id": "6.1",
+     "name": "Selection criteria used",
+     "weight": 2,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "A weighted list of criteria, agreed before the options are scored."
+     ],
+     "produced_by": [],
+     "suggested_home": "Options analysis.",
+     "from": [],
+     "quality": null
+    },
+    {
+     "id": "6.2",
+     "name": "Detailed description of the recommended solution",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "One paragraph: a portal where customers reset passwords, check orders and read help articles.",
+     "from": [
+      "DOC1 section 3"
+     ],
+     "issues": [],
+     "missing": [
+      "Scope in and scope out.",
+      "Phasing.",
+      "The target design."
+     ],
+     "produced_by": [
+      "D08",
+      "D06"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 7",
+   "name": "Expected benefits",
+   "fields": [
+    {
+     "id": "7.1",
+     "name": "Description",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Three benefits: fewer tickets of the two types (owner Priya Nair), faster resolution (Priya Nair), higher customer satisfaction (Dana Okoro).",
+     "from": [
+      "DOC6"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D03"
+     ]
+    },
+    {
+     "id": "7.2",
+     "name": "KPI",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Monthly tickets of the two types; mean time to resolve; customer satisfaction score.",
+     "from": [
+      "DOC6"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D03",
+      "D04"
+     ]
+    },
+    {
+     "id": "7.3",
+     "name": "Actual value",
+     "weight": 2,
+     "readiness": "partial",
+     "quality": "unverified",
+     "have": "About 5,000 tickets a month, a mean time to resolve of 26 hours and customer satisfaction of 72%, from the monthly reports.",
+     "from": [
+      "DOC2"
+     ],
+     "issues": [],
+     "missing": [
+      "The three-month extract that sets the formal baseline (week 3)."
+     ],
+     "produced_by": [
+      "D04"
+     ]
+    },
+    {
+     "id": "7.4",
+     "name": "Target value",
+     "weight": 2,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "50% lower within 6 months of launch.",
+     "from": [
+      "DOC1 section 2"
+     ],
+     "issues": [],
+     "missing": [
+      "A money value for the target."
+     ],
+     "produced_by": [
+      "D03",
+      "D11"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 8",
+   "name": "Assumptions, constraints, risks",
+   "fields": [
+    {
+     "id": "8.1",
+     "name": "Assumptions",
+     "weight": 1,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "An explicit list, each assumption with someone who validates it."
+     ],
+     "produced_by": [
+      "D09",
+      "D10"
+     ],
+     "note": "Implied in the outline, not stated: the identity provider supports customer sign-in without a licence upgrade.",
+     "from": [],
+     "quality": null
+    },
+    {
+     "id": "8.2",
+     "name": "Constraints",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "unverified",
+     "have": "Live within six months; a budget ceiling of $550,000; sign-in through the existing identity provider; the data-residency policy.",
+     "from": [
+      "DOC3",
+      "DOC1 section 4"
+     ],
+     "issues": [],
+     "missing": [
+      "Validation of the list by Dana Okoro."
+     ],
+     "produced_by": [
+      "D09",
+      "D05"
+     ]
+    },
+    {
+     "id": "8.3",
+     "name": "Risks",
+     "weight": 2,
+     "readiness": "partial",
+     "quality": "unverified",
+     "have": "Three risks: identity integration, customer adoption, team capacity.",
+     "from": [
+      "DOC1 section 4"
+     ],
+     "issues": [
+      "None of the three is rated, so nothing separates the serious risk from the others."
+     ],
+     "missing": [
+      "Probability, impact and owner.",
+      "A response for each."
+     ],
+     "produced_by": [
+      "D09"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 9",
+   "name": "Project plan (timeline)",
+   "fields": [
+    {
+     "id": "9.1",
+     "name": "Timeline",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "weak",
+     "have": "Live within six months of approval.",
+     "from": [
+      "DOC1 section 3"
+     ],
+     "issues": [
+      "Six months is a wish: no phase, milestone or estimate stands behind it."
+     ],
+     "missing": [
+      "Phases and milestones.",
+      "Dependencies, including the identity provider."
+     ],
+     "produced_by": [
+      "D12",
+      "D08"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 10",
+   "name": "Project structure",
+   "fields": [
+    {
+     "id": "10.1",
+     "name": "Structure chart",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Sponsor Dana Okoro; project manager Sam Lee; Support Operations (Priya Nair), Security (Marcus Webb), Legal and Compliance (Hana Sato) and Finance, each with their role.",
+     "from": [
+      "DOC3"
+     ],
+     "issues": [],
+     "missing": [
+      "Steering committee membership.",
+      "The chart itself."
+     ],
+     "produced_by": [
+      "D12",
+      "D02"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 11",
+   "name": "Project resource plan",
+   "fields": [
+    {
+     "id": "11.1",
+     "name": "Resource plan",
+     "weight": 1,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "Effort by role and by period.",
+      "Existing staff, and new or external people."
+     ],
+     "produced_by": [
+      "D12",
+      "D10"
+     ],
+     "from": [],
+     "quality": null
+    }
+   ]
+  },
+  {
+   "ref": "Slide 12",
+   "name": "Project budget",
+   "fields": [
+    {
+     "id": "12.1",
+     "name": "Budget",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "A sourced build range of $450,000 to $550,000. No budget by year.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "Budget by year.",
+      "CAPEX and OPEX.",
+      "Contingency."
+     ],
+     "produced_by": [
+      "D10",
+      "D11",
+      "D12"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 13",
+   "name": "Decision: gate sign-off",
+   "fields": [
+    {
+     "id": "13.1",
+     "name": "Approvals requested",
+     "weight": 1,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "Recommended option: waits on the options analysis (week 3).",
+      "Timeline and resource plan: waits on week 4.",
+      "Budget: waits on the cost model (week 4)."
+     ],
+     "produced_by": [
+      "D13",
+      "D14"
+     ],
+     "from": [],
+     "quality": null
+    }
+   ]
+  }
+ ],
+ "history": [
+  {
+   "date": "2026-02-16",
+   "score": 34,
+   "completeness": 40,
+   "evidence": 84,
+   "counts": {
+    "covered": 7,
+    "partial": 6,
+    "thin": 11,
+    "missing": 8
+   },
+   "fields": {
+    "3.1": "covered/sound",
+    "3.2": "covered/sound",
+    "3.3": "partial/unverified",
+    "3.4": "thin/unverified",
+    "4.1": "partial/unverified",
+    "4.2": "thin/unverified",
+    "4.3": "covered/unverified",
+    "4.4": "covered/sound",
+    "4.5": "partial/unverified",
+    "4.6": "covered/sound",
+    "5.1": "thin/unverified",
+    "5.2": "thin/unverified",
+    "5.3": "missing",
+    "5.4": "missing",
+    "5.5": "thin/unverified",
+    "5.6": "missing",
+    "5.7": "thin/weak",
+    "5.8": "missing",
+    "6.1": "missing",
+    "6.2": "thin/unverified",
+    "7.1": "partial/unverified",
+    "7.2": "covered/sound",
+    "7.3": "thin/weak",
+    "7.4": "covered/sound",
+    "8.1": "missing",
+    "8.2": "partial/unverified",
+    "8.3": "partial/unverified",
+    "9.1": "thin/weak",
+    "10.1": "thin/sound",
+    "11.1": "missing",
+    "12.1": "thin/weak",
+    "13.1": "missing"
+   }
+  },
+  {
+   "date": "2026-03-02",
+   "score": 50,
+   "completeness": 54,
+   "evidence": 92,
+   "counts": {
+    "covered": 11,
+    "partial": 9,
+    "thin": 7,
+    "missing": 5
+   },
+   "fields": {
+    "3.1": "covered/sound",
+    "3.2": "covered/sound",
+    "3.3": "partial/sound",
+    "3.4": "covered/sound",
+    "4.1": "covered/sound",
+    "4.2": "partial/sound",
+    "4.3": "covered/sound",
+    "4.4": "covered/sound",
+    "4.5": "partial/unverified",
+    "4.6": "covered/sound",
+    "5.1": "partial/sound",
+    "5.2": "partial/unverified",
+    "5.3": "thin/unverified",
+    "5.4": "thin/unverified",
+    "5.5": "thin/unverified",
+    "5.6": "thin/unverified",
+    "5.7": "partial/sound",
+    "5.8": "missing",
+    "6.1": "missing",
+    "6.2": "thin/unverified",
+    "7.1": "covered/sound",
+    "7.2": "covered/sound",
+    "7.3": "partial/unverified",
+    "7.4": "covered/sound",
+    "8.1": "missing",
+    "8.2": "covered/unverified",
+    "8.3": "partial/unverified",
+    "9.1": "thin/weak",
+    "10.1": "partial/sound",
+    "11.1": "missing",
+    "12.1": "thin/unverified",
+    "13.1": "missing"
+   }
+  }
+ ],
+ "computed": {
+  "score": 50,
+  "completeness": 54,
+  "evidence": 92,
+  "verdict": {
+   "code": "early",
+   "label": "Early: mostly gaps",
+   "ready_at": 85,
+   "draft_at": 60
+  },
+  "counts": {
+   "fields": {
+    "covered": 11,
+    "partial": 9,
+    "thin": 7,
+    "missing": 5
+   },
+   "quality": {
+    "sound": 15,
+    "unverified": 11,
+    "weak": 1
+   },
+   "deliverables": {
+    "covered": 5,
+    "partial": 2,
+    "thin": 4,
+    "missing": 3
+   },
+   "effort": {
+    "light": 5,
+    "medium": 7,
+    "heavy": 2
+   },
+   "status": {
+    "not started": 8,
+    "in progress": 1,
+    "done": 5
+   }
+  },
+  "sections": [
+   {
+    "ref": "Slide 3",
+    "name": "Project",
+    "fields": 4,
+    "weight": 4,
+    "score": 90
+   },
+   {
+    "ref": "Slide 4",
+    "name": "Context",
+    "fields": 6,
+    "weight": 6,
+    "score": 85
+   },
+   {
+    "ref": "Slide 5",
+    "name": "Options of solutions",
+    "fields": 8,
+    "weight": 12,
+    "score": 36
+   },
+   {
+    "ref": "Slide 6",
+    "name": "Recommended solution",
+    "fields": 2,
+    "weight": 4,
+    "score": 12
+   },
+   {
+    "ref": "Slide 7",
+    "name": "Expected benefits",
+    "fields": 4,
+    "weight": 6,
+    "score": 83
+   },
+   {
+    "ref": "Slide 8",
+    "name": "Assumptions, constraints, risks",
+    "fields": 3,
+    "weight": 4,
+    "score": 44
+   },
+   {
+    "ref": "Slide 9",
+    "name": "Project plan (timeline)",
+    "fields": 1,
+    "weight": 2,
+    "score": 15
+   },
+   {
+    "ref": "Slide 10",
+    "name": "Project structure",
+    "fields": 1,
+    "weight": 1,
+    "score": 60
+   },
+   {
+    "ref": "Slide 11",
+    "name": "Project resource plan",
+    "fields": 1,
+    "weight": 1,
+    "score": 0
+   },
+   {
+    "ref": "Slide 12",
+    "name": "Project budget",
+    "fields": 1,
+    "weight": 2,
+    "score": 24
+   },
+   {
+    "ref": "Slide 13",
+    "name": "Decision: gate sign-off",
+    "fields": 1,
+    "weight": 1,
+    "score": 0
+   }
+  ],
+  "blockers": [
+   {
+    "id": "5.4",
+    "name": "Impact on benefits",
+    "section": "Slide 5",
+    "why": "thin"
+   },
+   {
+    "id": "5.6",
+    "name": "OPEX",
+    "section": "Slide 5",
+    "why": "thin"
+   },
+   {
+    "id": "6.1",
+    "name": "Selection criteria used",
+    "section": "Slide 6",
+    "why": "missing"
+   },
+   {
+    "id": "6.2",
+    "name": "Detailed description of the recommended solution",
+    "section": "Slide 6",
+    "why": "thin"
+   },
+   {
+    "id": "9.1",
+    "name": "Timeline",
+    "section": "Slide 9",
+    "why": "thin"
+   },
+   {
+    "id": "12.1",
+    "name": "Budget",
+    "section": "Slide 12",
+    "why": "thin"
+   }
+  ],
+  "days": {
+   "low": 38,
+   "high": 65,
+   "remaining_low": 26,
+   "remaining_high": 44
+  },
+  "plan": {
+   "rows": [
+    {
+     "id": "D01",
+     "name": "Problem deep dive",
+     "week": 1,
+     "week_end": 1,
+     "due": "2026-02-20",
+     "owner": "Sam Lee",
+     "status": "done",
+     "effort": "light",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D02",
+     "name": "Stakeholder identification",
+     "week": 1,
+     "week_end": 1,
+     "due": "2026-02-20",
+     "owner": "Sam Lee",
+     "status": "done",
+     "effort": "light",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D03",
+     "name": "Benefit identification",
+     "week": 1,
+     "week_end": 1,
+     "due": "2026-02-20",
+     "owner": "Priya Nair",
+     "status": "done",
+     "effort": "light",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D05",
+     "name": "Current systems and processes",
+     "week": 2,
+     "week_end": 2,
+     "due": "2026-02-27",
+     "owner": "Ben Adeyemi",
+     "status": "done",
+     "effort": "medium",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D06",
+     "name": "Options research",
+     "week": 2,
+     "week_end": 2,
+     "due": "2026-02-27",
+     "owner": "Sam Lee",
+     "status": "done",
+     "effort": "heavy",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D04",
+     "name": "Baseline metrics",
+     "week": 3,
+     "week_end": 3,
+     "due": "2026-03-06",
+     "owner": "Priya Nair",
+     "status": "in progress",
+     "effort": "heavy",
+     "gain": 3.6,
+     "flags": []
+    },
+    {
+     "id": "D07",
+     "name": "Options analysis",
+     "week": 3,
+     "week_end": 3,
+     "due": "2026-03-06",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 6.6,
+     "flags": []
+    },
+    {
+     "id": "D08",
+     "name": "Recommended solution and target design",
+     "week": 3,
+     "week_end": 3,
+     "due": "2026-03-06",
+     "owner": "Ben Adeyemi",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 6.7,
+     "flags": []
+    },
+    {
+     "id": "D09",
+     "name": "Risks, assumptions and constraints",
+     "week": 4,
+     "week_end": 4,
+     "due": "2026-03-13",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "light",
+     "gain": 4.9,
+     "flags": []
+    },
+    {
+     "id": "D10",
+     "name": "Whole-life cost",
+     "week": 4,
+     "week_end": 4,
+     "due": "2026-03-13",
+     "owner": "Finance",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 10.1,
+     "flags": []
+    },
+    {
+     "id": "D11",
+     "name": "Benefit quantification and appraisal",
+     "week": 4,
+     "week_end": 4,
+     "due": "2026-03-13",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 2.9,
+     "flags": []
+    },
+    {
+     "id": "D12",
+     "name": "Resources, timeline and governance",
+     "week": 4,
+     "week_end": 4,
+     "due": "2026-03-13",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 7.1,
+     "flags": []
+    },
+    {
+     "id": "D13",
+     "name": "Business case assembly",
+     "week": 5,
+     "week_end": 5,
+     "due": "2026-03-20",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 1.2,
+     "flags": []
+    },
+    {
+     "id": "D14",
+     "name": "Challenge review",
+     "week": 5,
+     "week_end": 5,
+     "due": "2026-03-20",
+     "owner": "Marcus Webb",
+     "status": "not started",
+     "effort": "light",
+     "gain": 1.2,
+     "flags": []
+    }
+   ],
+   "weeks": [
+    {
+     "week": 1,
+     "starts": "2026-02-16",
+     "load": 0.0,
+     "over": false
+    },
+    {
+     "week": 2,
+     "starts": "2026-02-23",
+     "load": 0.0,
+     "over": false
+    },
+    {
+     "week": 3,
+     "starts": "2026-03-02",
+     "load": 16.0,
+     "over": true
+    },
+    {
+     "week": 4,
+     "starts": "2026-03-09",
+     "load": 13.5,
+     "over": true
+    },
+    {
+     "week": 5,
+     "starts": "2026-03-16",
+     "load": 5.5,
+     "over": false
+    }
+   ],
+   "capacity": 10,
+   "last_due": "2026-03-20",
+   "slack_days": 0,
+   "flags": [
+    "Week 3: about 16.0 days of work for 10 available",
+    "Week 4: about 13.5 days of work for 10 available",
+    "4.2 Technical / functional obsolescence (Slide 4): every deliverable that produces it is done, but it is still partial, sound",
+    "5.6 points sit in fields that no open deliverable produces"
+   ]
+  },
+  "unassigned_gain": 5.6,
+  "changes": {
+   "since": "2026-02-16",
+   "score_from": 34,
+   "delta": 16,
+   "up": [
+    {
+     "id": "3.3",
+     "name": "Members",
+     "section": "Slide 3",
+     "from": "partial/unverified",
+     "to": "partial/sound"
+    },
+    {
+     "id": "3.4",
+     "name": "Development / maintenance",
+     "section": "Slide 3",
+     "from": "thin/unverified",
+     "to": "covered/sound"
+    },
+    {
+     "id": "4.1",
+     "name": "Current system",
+     "section": "Slide 4",
+     "from": "partial/unverified",
+     "to": "covered/sound"
+    },
+    {
+     "id": "4.2",
+     "name": "Technical / functional obsolescence",
+     "section": "Slide 4",
+     "from": "thin/unverified",
+     "to": "partial/sound"
+    },
+    {
+     "id": "4.3",
+     "name": "Main processes affected",
+     "section": "Slide 4",
+     "from": "covered/unverified",
+     "to": "covered/sound"
+    },
+    {
+     "id": "5.1",
+     "name": "Description",
+     "section": "Slide 5",
+     "from": "thin/unverified",
+     "to": "partial/sound"
+    },
+    {
+     "id": "5.2",
+     "name": "Main opportunities",
+     "section": "Slide 5",
+     "from": "thin/unverified",
+     "to": "partial/unverified"
+    },
+    {
+     "id": "5.3",
+     "name": "Main risks and disadvantages",
+     "section": "Slide 5",
+     "from": "missing",
+     "to": "thin/unverified"
+    },
+    {
+     "id": "5.4",
+     "name": "Impact on benefits",
+     "section": "Slide 5",
+     "from": "missing",
+     "to": "thin/unverified"
+    },
+    {
+     "id": "5.6",
+     "name": "OPEX",
+     "section": "Slide 5",
+     "from": "missing",
+     "to": "thin/unverified"
+    },
+    {
+     "id": "5.7",
+     "name": "CAPEX",
+     "section": "Slide 5",
+     "from": "thin/weak",
+     "to": "partial/sound"
+    },
+    {
+     "id": "7.1",
+     "name": "Description",
+     "section": "Slide 7",
+     "from": "partial/unverified",
+     "to": "covered/sound"
+    },
+    {
+     "id": "7.3",
+     "name": "Actual value",
+     "section": "Slide 7",
+     "from": "thin/weak",
+     "to": "partial/unverified"
+    },
+    {
+     "id": "8.2",
+     "name": "Constraints",
+     "section": "Slide 8",
+     "from": "partial/unverified",
+     "to": "covered/unverified"
+    },
+    {
+     "id": "10.1",
+     "name": "Structure chart",
+     "section": "Slide 10",
+     "from": "thin/sound",
+     "to": "partial/sound"
+    },
+    {
+     "id": "12.1",
+     "name": "Budget",
+     "section": "Slide 12",
+     "from": "thin/weak",
+     "to": "thin/unverified"
+    }
+   ],
+   "down": []
+  },
+  "formula": "Each field scores weight x readiness (covered 1, partial 0.6, thin 0.3, missing 0) x quality (sound 1, unverified 0.8, weak 0.5). The score is the points earned as a share of the points available."
+ }
+}

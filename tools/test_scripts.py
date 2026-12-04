@@ -23,6 +23,12 @@ For each script it checks:
     duplicate PERT ids and duplicate EVM work packages are rejected, and the issue log's
     --format csv output re-imports to the identical file
 
+The readiness map helper (business-case/scripts/readiness_map.py) reads one JSON document, not
+rows, so it has its own cases: the Helios score (50, up 16 from 34), stdin and BOM input, every
+--format, the page round trip (a page it wrote reads back to the identical result and the
+bundled sample page is current), a hand-computed score, bad input (exit 2) and data that fails
+a check, including content with no source (exit 1, nothing written).
+
 Usage:
     python tools/test_scripts.py            # run everything
     python tools/test_scripts.py -k raci    # only scripts whose path contains "raci"
@@ -406,6 +412,109 @@ EXTRA_CASES = {
 }
 
 
+READINESS = "business-case/scripts/readiness_map.py"
+
+
+def test_readiness_map(res, verbose):
+    script = os.path.join(SK, READINESS)
+    sample = os.path.join(SK, "business-case", "assets", "readiness-data-sample.json")
+    page = os.path.join(SK, "business-case", "assets", "readiness-map-sample.html")
+    label = "readiness-map"
+    for path in (script, sample, page):
+        res.ok(f"{label} {os.path.basename(path)} exists", os.path.exists(path), f"missing {path}")
+    if not all(os.path.exists(x) for x in (script, sample, page)):
+        return
+
+    def go(name, args, stdin_text=None, exit_code=0):
+        code, out, err = run([script, *args], stdin_text)
+        if verbose:
+            print(f"    $ readiness_map.py {' '.join(args)} -> exit {code}")
+        res.ok(f"{label} {name}: exit {exit_code}", code == exit_code, f"got {code}; stderr={err.strip()[:200]}")
+        res.ok(f"{label} {name}: no traceback", "Traceback" not in err, err.strip()[:200])
+        return code, out, err
+
+    with open(sample, encoding="utf-8") as fh:
+        text = fh.read()
+    with tempfile.TemporaryDirectory() as tmp:
+        go("--help", ["--help"])
+        _, base, _ = go("sample", [sample])
+        for marker in ("Score: 50 / 100", "Since 2026-02-16: 34 -> 50 (+16)", "Blockers", "Week 3: about 16.0 days of work for 10 available",
+                       "(0 days of slack)"):
+            res.ok(f"{label} sample: output mentions {marker!r}", marker in base, base[:300])
+        _, out, _ = go("stdin", ["-"], stdin_text=text)
+        res.ok(f"{label} stdin: identical output", out == base, "output differs from the plain sample run")
+        _, out, _ = go("bom", [write(tmp, "bom.json", "\ufeff" + text)])
+        res.ok(f"{label} bom: identical output", out == base, "output differs from the plain sample run")
+
+        _, out, _ = go("--format json", [sample, "--format", "json"])
+        try:
+            d = json.loads(out)
+            res.ok(f"{label} json: score 50, completeness 54, evidence 92", (d["score"], d["completeness"], d["evidence"]) == (50, 54, 92),
+                   str((d.get("score"), d.get("completeness"), d.get("evidence"))))
+            res.ok(f"{label} json: 6 blockers and a draft-stage verdict below 60", len(d["blockers"]) == 6 and d["verdict"]["code"] == "early",
+                   f"{len(d['blockers'])} blockers, verdict {d['verdict']}")
+            res.ok(f"{label} json: 16 fields moved up since the first run", len(d["changes"]["up"]) == 16 and not d["changes"]["down"], str(d["changes"])[:200])
+        except (ValueError, KeyError, TypeError) as exc:
+            res.ok(f"{label} json: valid and complete", False, str(exc))
+        _, out, _ = go("--format csv", [sample, "--format", "csv"])
+        res.ok(f"{label} csv: one row per field", len(out.strip().splitlines()) == 33, f"{len(out.strip().splitlines())} lines")
+        _, out, _ = go("--format md", [sample, "--format", "md"])
+        res.ok(f"{label} md: starts with a heading", out.startswith("# "), out[:80])
+
+        # round trip: the page carries its data, and the bundled sample page is what the script writes
+        html1, html2 = os.path.join(tmp, "one.html"), os.path.join(tmp, "two.html")
+        draft = os.path.join(tmp, "draft.md")
+        go("--html", [sample, "--html", html1, "--draft", draft])
+        _, out, _ = go("page as input", [html1, "--html", html2])
+        res.ok(f"{label} page as input: identical summary", out == base, "summary differs when the page is the input")
+        with open(html1, encoding="utf-8") as a, open(html2, encoding="utf-8") as b, open(page, encoding="utf-8") as c:
+            one, two, shipped = a.read(), b.read(), c.read()
+        res.ok(f"{label} page as input: identical page", one == two, "the second page differs from the first")
+        res.ok(f"{label} bundled sample page is current", one == shipped, "re-render assets/readiness-map-sample.html from the sample data")
+        with open(draft, encoding="utf-8") as fh:
+            dr = fh.read()
+        res.ok(f"{label} draft: marks missing fields and cites sources", "**Missing.**" in dr and "DOC4" in dr, dr[:200])
+
+        # a score worked by hand: (1x1x1 + 2x0.6x0.8) / 3 = 65.3; completeness 2.2 / 3; evidence 1.96 / 2.2
+        tiny = {"meta": {"project": "T", "assessed_on": "2026-01-05"}, "documents": [{"id": "D1", "name": "Note"}], "deliverables": [],
+                "sections": [{"ref": "S1", "name": "One", "fields": [
+                    {"id": "a", "name": "A", "weight": 1, "readiness": "covered", "quality": "sound", "have": "x", "from": ["D1 p1"]},
+                    {"id": "b", "name": "B", "weight": 2, "readiness": "partial", "quality": "unverified", "have": "y", "from": ["D1"], "missing": ["z"]}]}]}
+        _, out, _ = go("hand-computed score", [write(tmp, "tiny.json", json.dumps(tiny)), "--format", "json"])
+        try:
+            d = json.loads(out)
+            res.ok(f"{label} hand-computed: 65 / 73 / 89", (d["score"], d["completeness"], d["evidence"]) == (65, 73, 89),
+                   str((d.get("score"), d.get("completeness"), d.get("evidence"))))
+        except (ValueError, KeyError) as exc:
+            res.ok(f"{label} hand-computed: valid JSON", False, str(exc))
+
+        # unreadable input: exit 2 with error:
+        for name, content in (("empty", ""), ("not json", "{oops"), ("a list", "[1, 2]"), ("no sections", '{"meta": {}}'),
+                              ("infinity", '{"sections": [{"fields": [{"id": "a", "weight": Infinity}]}]}'),
+                              ("page without data", "<html><body>nothing</body></html>")):
+            _, _, err = go(f"bad input ({name})", [write(tmp, "bad.json", content)], exit_code=2)
+            res.ok(f"{label} bad input ({name}): stderr starts with 'error:'", err.lstrip().startswith("error:"), err.strip()[:200])
+        _, _, err = go("bad input (no such file)", [os.path.join(tmp, "nope.json")], exit_code=2)
+        res.ok(f"{label} bad input (no such file): stderr starts with 'error:'", err.lstrip().startswith("error:"), err.strip()[:200])
+
+        # data that fails a check: exit 1, the problem named, nothing written
+        def broken(change):
+            d = json.loads(json.dumps(tiny))
+            change(d)
+            return write(tmp, "broken.json", json.dumps(d))
+        cases = [("content with no source", lambda d: d["sections"][0]["fields"][0].update({"from": []}), "cites no source"),
+                 ("source that is not listed", lambda d: d["sections"][0]["fields"][0].update({"from": ["memo"]}), "does not start with the id"),
+                 ("unknown rating", lambda d: d["sections"][0]["fields"][0].update({"readiness": "done"}), "is not one of"),
+                 ("unknown deliverable", lambda d: d["sections"][0]["fields"][1].update({"produced_by": ["D99"]}), "is not a deliverable"),
+                 ("weak with no issue", lambda d: d["sections"][0]["fields"][0].update({"quality": "weak"}), "no issue says why"),
+                 ("no assessment date", lambda d: d["meta"].pop("assessed_on"), "assessed_on is missing")]
+        for name, change, phrase in cases:
+            target = os.path.join(tmp, "must-not-exist.html")
+            _, out, _ = go(f"failed check ({name})", [broken(change), "--html", target], exit_code=1)
+            res.ok(f"{label} failed check ({name}): says {phrase!r}", phrase in out, out[:300])
+            res.ok(f"{label} failed check ({name}): nothing written", not os.path.exists(target), "the page was written")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="test_scripts.py",
                                      description="Test every helper script against its sample and the I/O contract.")
@@ -413,13 +522,17 @@ def main(argv=None):
     parser.add_argument("-v", "--verbose", action="store_true", help="show every command")
     args = parser.parse_args(argv)
     selected = [e for e in REGISTRY if not args.k or args.k in e["script"]]
-    if not selected:
+    with_readiness = not args.k or args.k in READINESS
+    if not selected and not with_readiness:
         print(f"error: no script matches -k {args.k!r}", file=sys.stderr)
         return 1
     res = Result()
     for entry in selected:
         print(f"- {entry['script']}")
         test_script(entry, res, args.verbose)
+    if with_readiness:
+        print(f"- {READINESS}")
+        test_readiness_map(res, args.verbose)
     print(f"\n{res.passed} check(s) passed, {len(res.failed)} failed")
     for f in res.failed:
         print(f"  FAIL: {f}")

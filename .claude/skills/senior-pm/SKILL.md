@@ -6,7 +6,7 @@ description: >-
   action; holds the PM glossary and a worked example. Use when unsure where to start,
   asking for general PM help, or asking whether a project is on track.
 metadata:
-  version: 1.1.1
+  version: 1.2.0
   category: orchestrator
   phase: cross-cutting
   related: [project-initiation, project-planning, project-delivery, project-closure, risk-management, agile-delivery]
@@ -108,6 +108,8 @@ desired outcome at all, start at `project-initiation`.
 
    | The user says... | Route to | First action |
    |---|---|---|
+   | "I got the go at the first gate with my outline; what now?" | `business-case` | Hand over the outline and every supporting document; get the readiness map: a score out of 100, the gaps and a dated plan |
+   | "Here is new content for the business case" | `business-case` | Add the new documents and run the readiness map again; read what moved, the blockers left and the updated plan |
    | "Is my project on track?" (running, no baseline) | `project-delivery` | Build the one-day interim baseline; sponsor approves it |
    | "Is my project on track?" (not started, no baseline) | `project-planning` | Baseline scope, schedule and cost |
    | "Log or escalate this problem" (happening now) | `project-delivery` | Log it with one owner and due date; escalate past the owner's authority |
