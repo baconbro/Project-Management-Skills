@@ -257,6 +257,7 @@ For a recommendation based on your project, ask **`senior-pm`**. Its
 .claude-plugin/marketplace.json  # lets Claude Code install the plugin from this repository
 tools/lint_skills.py    # checks the catalog's conventions
 tools/test_scripts.py   # tests every helper script against its sample and the I/O contract
+tools/build_zips.py     # builds the plugin ZIP and one ZIP per skill into dist/
 .github/workflows/validate.yml   # lint, tests and plugin validation on PRs and pushes to main
 .github/workflows/release.yml    # on a version tag, builds the plugin and per-skill ZIPs
 ```
