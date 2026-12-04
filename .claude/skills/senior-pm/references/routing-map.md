@@ -119,6 +119,8 @@ baseline must be replaced by a full re-plan.
 | "Users will not adopt the new system" | No readiness or reinforcement plan | `change-management` | Readiness assessment and adoption plan |
 | "We keep making the same mistakes" | Lessons captured but not actioned | `lessons-learned` | Assign owners and dates to each lesson |
 | "Is this still worth doing?" | Benefits or costs moved | `business-case`, then `project-closure` if stopping | Re-run the appraisal with the current forecast |
+| "What are our options, and what would each cost?" | Options not researched or not evidenced | `business-case` | Desk-research the options into a sourced long list, then shortlist |
+| "Our outline was approved; what is left for the business case?" | Outline approved at an earlier gate, full case due at the next | `project-initiation`, then `business-case` | Build the readiness map: rate each field of the case against the outline |
 
 ## Tie-breaks for shared triggers
 
