@@ -1,8 +1,8 @@
 {
   "name": "project-management-skills",
   "displayName": "Project Management Skills",
-  "version": "1.2.0",
-  "description": "27 skills that work like a senior project manager: initiate, plan, deliver and close a project (waterfall, agile or hybrid), with 11 standard-library Python helpers for NPV, PERT, critical path, earned value, risk scoring and more, and a research agent for the options in a business case.",
+  "version": "1.3.0",
+  "description": "27 skills that work like a senior project manager: initiate, plan, deliver and close a project (waterfall, agile or hybrid), with 12 standard-library Python helpers (NPV, PERT, critical path, earned value, risk scoring, a business case readiness score and more) and a research agent for the options in a business case.",
   "author": {
     "name": "baconbro",
     "url": "https://github.com/baconbro"

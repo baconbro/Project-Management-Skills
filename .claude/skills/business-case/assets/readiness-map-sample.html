@@ -1,0 +1,2142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business case readiness map</title>
+<!--
+  Business case readiness map.
+
+  What it shows: every field of the business case, what the documents received so far give for
+  it, where that content came from, how complete and how reliable it is, and what is still
+  missing; then the deliverables that must produce the missing content, who does each and by
+  when; and a score out of 100.
+
+  How it is made: do not edit this page by hand. Keep the data as JSON (start from
+  readiness-data-template.json) and run scripts/readiness_map.py, which checks the data,
+  computes the score and the plan, and writes this page with the data inside it. To update,
+  run the script again on this page or on the JSON. The page loads nothing from the network.
+-->
+<style>
+  /* Layout: one 1120px column under a sticky nav. Readiness is the main signal and is always a
+     three-pip meter plus a word, never colour alone. */
+  :root {
+    --bg: #f5f6f7; --surface: #ffffff; --sunk: #eef1f3; --ink: #17212b; --ink2: #5a6876;
+    --line: #d9e0e6; --line2: #bcc7d1; --accent: #0b6b5d; --accent-ink: #ffffff;
+    --good: #1f8a4c; --warn: #b8860b; --serious: #d2691e; --crit: #c2362f;
+    --eff1: #9cc4ec; --eff2: #2f7fd1; --eff3: #134f93;
+    --display: "Avenir Next", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1418; --surface: #161c22; --sunk: #1f2730; --ink: #e4e9ee; --ink2: #9aa8b5;
+      --line: #2c3742; --line2: #45525e; --accent: #3fb8a5; --accent-ink: #07211d;
+      --good: #4cc07a; --warn: #e0b23a; --serious: #f0935a; --crit: #ef6b63;
+      --eff1: #1b5aa8; --eff2: #3b8fe6; --eff3: #a3cdf8;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1418; --surface: #161c22; --sunk: #1f2730; --ink: #e4e9ee; --ink2: #9aa8b5;
+    --line: #2c3742; --line2: #45525e; --accent: #3fb8a5; --accent-ink: #07211d;
+    --good: #4cc07a; --warn: #e0b23a; --serious: #f0935a; --crit: #ef6b63;
+    --eff1: #1b5aa8; --eff2: #3b8fe6; --eff3: #a3cdf8;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 64px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+  h1, h2, h3, h4 { font-family: var(--display); line-height: 1.15; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 1.45rem; font-weight: 700; }
+  h3 { font-size: 1.05rem; font-weight: 700; }
+  h4 { font-size: 0.98rem; font-weight: 600; }
+  p { margin: 0; }
+  ul { margin: 0; padding-left: 1.15em; }
+  li + li { margin-top: 0.2em; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .eyebrow, .lab { font: 500 0.7rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); }
+  .eyebrow { color: var(--accent); }
+  .muted { color: var(--ink2); }
+  .small { font-size: 0.86rem; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header.top { padding: 32px 0 20px; display: grid; gap: 14px; }
+  .lede { font-size: 1.05rem; max-width: 70ch; color: var(--ink2); }
+  .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .input { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+  .input b { display: block; font-family: var(--display); }
+
+  .nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; padding-block: 8px; }
+  .nav-links { display: flex; gap: 2px; overflow-x: auto; }
+  .nav-links a { text-decoration: none; padding: 5px 9px; border-radius: 999px; color: var(--ink2); font-size: 0.85rem; white-space: nowrap; }
+  .nav-links a:hover { background: var(--sunk); color: var(--ink); }
+  .flt { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .flt button { font: inherit; font-size: 0.8rem; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line2); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .flt button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  section.sec { padding: 34px 0 6px; display: grid; gap: 16px; }
+  .sec-lede { max-width: 74ch; color: var(--ink2); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+  .warn-box { border: 1px solid var(--crit); border-left-width: 4px; border-radius: 6px; background: var(--surface); padding: 12px 14px; margin-top: 16px; }
+
+  /* readiness meter: pips + word */
+  .st { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+  .pips { display: inline-flex; gap: 2px; }
+  .pips i { width: 7px; height: 12px; border-radius: 2px; border: 1.5px solid currentColor; }
+  .st.covered { color: var(--good); } .st.partial { color: var(--warn); } .st.thin { color: var(--serious); } .st.missing { color: var(--crit); }
+  .st.covered .pips i, .st.partial .pips i:nth-child(-n+2), .st.thin .pips i:first-child { background: currentColor; }
+  .ef { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; color: var(--ink2); }
+  .ef .sw { width: 12px; height: 12px; border-radius: 2px; }
+  .ef.light .sw { background: var(--eff1); } .ef.medium .sw { background: var(--eff2); } .ef.heavy .sw { background: var(--eff3); }
+
+  /* summary */
+  .big { font: 600 1.25rem/1.35 var(--display); max-width: 60ch; }
+  .sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .sum-grid .card { padding: 14px; display: grid; gap: 10px; align-content: start; }
+  .bar { display: flex; height: 30px; border-radius: 4px; overflow: hidden; gap: 2px; }
+  .seg { display: flex; align-items: center; justify-content: center; min-width: 26px; font: 600 0.85rem var(--mono); color: #fff; }
+  .seg.covered { background: var(--good); } .seg.partial { background: var(--warn); } .seg.thin { background: var(--serious); } .seg.missing { background: var(--crit); }
+  .seg.light { background: var(--eff1); color: #0b0b0b; } .seg.medium { background: var(--eff2); } .seg.heavy { background: var(--eff3); }
+  :root[data-theme="dark"] .seg.heavy { color: #0b0b0b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg.heavy { color: #0b0b0b; } :root:not([data-theme="light"]) .seg.light { color: #fff; } }
+  :root[data-theme="dark"] .seg.light { color: #fff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.84rem; }
+  .defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .defs .card { padding: 14px; display: grid; gap: 8px; }
+  .def { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 0.9rem; }
+
+  /* kick-off points */
+  .pts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .pt { padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+  .pt b { font-family: var(--display); }
+
+  /* weeks */
+  .g-wrap { overflow-x: auto; }
+  .gantt { min-width: 980px; display: grid; gap: 2px; }
+  .g-row { display: grid; grid-template-columns: minmax(170px, 1.5fr) minmax(90px, 0.8fr) minmax(200px, 2.4fr) 98px 92px 78px 56px; gap: 10px; align-items: center; padding: 5px 10px; font-size: 0.9rem; }
+  .g-head { font: 500 0.7rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink2); }
+  .g-phase { padding: 10px 10px 2px; font: 600 0.88rem var(--display); color: var(--accent); }
+  .g-row.item { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; }
+  .g-row.item:hover { border-color: var(--line2); }
+  .g-track { display: grid; gap: 2px; }
+  .g-row .num { white-space: nowrap; }
+  .wk { text-align: center; } .wk.over { color: var(--crit); font-weight: 700; }
+  .g-track .cell.done { opacity: 0.35; }
+  .g-track .cell { height: 16px; border-radius: 3px; background: var(--sunk); }
+  .g-track .cell.on.covered { background: var(--good); } .g-track .cell.on.partial { background: var(--warn); }
+  .g-track .cell.on.thin { background: var(--serious); } .g-track .cell.on.missing { background: var(--crit); }
+  .g-gate { display: flex; align-items: center; gap: 8px; justify-content: flex-end; padding: 8px 10px; font-weight: 600; }
+  .dia { width: 12px; height: 12px; background: var(--accent); transform: rotate(45deg); }
+
+  /* business case sections */
+  .slide { padding: 0; overflow: hidden; }
+  .slide-h { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 12px 14px; background: var(--sunk); border-bottom: 1px solid var(--line); }
+  .slide-n { font: 500 0.72rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink2); }
+  .tally { margin-left: auto; font-size: 0.82rem; color: var(--ink2); }
+  .el { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 1.6fr) minmax(0, 1.1fr) minmax(0, 1.5fr); gap: 14px; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .el:first-of-type { border-top: 0; }
+  .el-h { display: grid; gap: 6px; align-content: start; }
+  .col { display: grid; gap: 4px; align-content: start; min-width: 0; font-size: 0.92rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 999px; font-size: 0.82rem; text-decoration: none; background: var(--surface); }
+  .chip:hover { border-color: var(--accent); }
+  .chip .w { font: 500 0.7rem var(--mono); color: var(--ink2); }
+  @media (max-width: 860px) { .el { grid-template-columns: 1fr; gap: 8px; } }
+
+  /* deliverables */
+  .dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+  .dl { padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+  .dl-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .dl-tags { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+  .nohome { font-size: 0.78rem; padding: 1px 7px; border: 1px dashed var(--line2); border-radius: 999px; color: var(--ink2); }
+  .flash { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { box-shadow: 0 0 0 3px var(--accent); } to { box-shadow: 0 0 0 0 transparent; } }
+
+  /* tables */
+  .t-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; background: var(--surface); border: 1px solid var(--line); }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  th { background: var(--sunk); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* score */
+  .score { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px 28px; align-items: center; padding: 18px; }
+  .score-n { font: 800 3.4rem/1 var(--display); letter-spacing: -0.02em; }
+  .score-n small { font: 500 1.1rem var(--display); color: var(--ink2); }
+  .verdict { display: inline-block; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1.5px solid currentColor; }
+  .verdict.ready { color: var(--good); } .verdict.nearly, .verdict.draft { color: var(--warn); } .verdict.early { color: var(--crit); }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .stat b { font: 700 1.15rem var(--display); }
+  .stat span { display: block; font-size: 0.8rem; color: var(--ink2); }
+  .hist { display: flex; align-items: flex-end; gap: 6px; height: 46px; }
+  .hist i { display: block; width: 18px; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 2px; }
+  .hcol { display: grid; justify-items: center; gap: 1px; }
+  .hcol span { font: 500 0.68rem var(--mono); color: var(--ink2); }
+  .hcol b { font: 700 0.8rem var(--display); }
+  @media (max-width: 560px) { .score { grid-template-columns: 1fr; } }
+  .ql { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .ql.sound { color: var(--good); } .ql.unverified { color: var(--ink2); } .ql.weak { color: var(--crit); }
+  .seg.sound { background: var(--good); } .seg.unverified { background: var(--line2); color: var(--ink); } .seg.weak { background: var(--crit); }
+  .sbar { display: grid; grid-template-columns: minmax(120px, 1.4fr) minmax(80px, 2fr) 34px; gap: 10px; align-items: center; font-size: 0.9rem; }
+  .sbar .track { height: 10px; background: var(--sunk); border-radius: 5px; overflow: hidden; }
+  .sbar .track i { display: block; height: 100%; background: var(--accent); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .two .card { padding: 14px; display: grid; gap: 8px; align-content: start; }
+  .flag { color: var(--crit); font-size: 0.8rem; font-weight: 600; }
+  .w6 { font-weight: 700; }
+  .wt { font: 500 0.68rem var(--mono); color: var(--ink2); border: 1px solid var(--line2); border-radius: 3px; padding: 0 4px; }
+
+  footer { margin: 36px 0 48px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 0.88rem; display: grid; gap: 6px; max-width: 80ch; }
+  @media print { .nav { position: static; } .flt { display: none; } body { background: #fff; } }
+  @media (prefers-reduced-motion: reduce) { .flash { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:24px">This page draws the readiness map from the data inside it and needs JavaScript to do so.</p></noscript>
+
+<!-- DATA START: replace the JSON object inside the script tag; keep the tag itself -->
+<script type="application/json" id="readiness-data">
+{
+ "meta": {
+  "project": "Helios",
+  "eyebrow": "Customer Operations · Business case · Readiness map (sample)",
+  "title": "How ready the Helios business case is",
+  "lede": "The project outline and the documents received since are mapped onto the 32 fields of the business case deck, rated for how much they give and how far they can be relied on, and turned into a score and a dated plan.",
+  "basis_name": "documentation",
+  "from_gate": "Idea approval",
+  "to_gate": "Business case approval",
+  "target_date": "2026-03-20",
+  "assessed_on": "2026-03-02",
+  "assessed_by": "Sam Lee",
+  "caveat": "Sample: Helios is a fictional project. Ratings and effort sizes are a first read to validate with the sponsor.",
+  "week1_starts": "2026-02-16",
+  "weeks": 5,
+  "capacity_days_per_week": 10,
+  "ready_at": 85,
+  "draft_at": 60,
+  "effort_days": {
+   "light": [
+    1,
+    2
+   ],
+   "medium": [
+    3,
+    5
+   ],
+   "heavy": [
+    6,
+    10
+   ]
+  },
+  "summary": "Two weeks of work moved the facts about today: the team, the systems, the benefits and the researched options are now sourced. The decision fields are still open: the options are not compared, running costs and lifespan are unknown, and nothing is planned or budgeted.",
+  "weeks_note": "Week 3 carries the baseline extract, the options analysis and the target design together, and week 4 the cost model, the appraisal and the plan. Both hold more work than the team has.",
+  "fit_note": "The deck has no slide for the financial appraisal. Agree with the sponsor whether NPV, payback and the switching values go on the budget slide or in an appendix.",
+  "method_note": "The outline and the five documents received since were read, then each field and each deliverable was judged against them only. Text under \"What we have\" is paraphrased from the source it cites.",
+  "limits_note": "The three-month ticket extract that sets the formal baseline is not available yet. Effort sizes are indicative.",
+  "run": 2
+ },
+ "documents": [
+  {
+   "id": "DOC1",
+   "name": "Project outline",
+   "date": "2026-02-13",
+   "note": "2 pages by Sam Lee; approved by Dana Okoro"
+  },
+  {
+   "id": "DOC2",
+   "name": "Support Operations monthly ticket reports",
+   "date": "2026-02-23",
+   "note": "November 2025 to January 2026; from Priya Nair's team"
+  },
+  {
+   "id": "DOC3",
+   "name": "Stakeholder interview notes",
+   "date": "2026-02-20",
+   "note": "Sam Lee with Dana Okoro, Priya Nair, Marcus Webb, Hana Sato and Finance"
+  },
+  {
+   "id": "DOC4",
+   "name": "Options long list",
+   "date": "2026-02-27",
+   "note": "Desk research: 8 candidates, 4 shortlisted, every figure with its source"
+  },
+  {
+   "id": "DOC5",
+   "name": "Current systems and processes note",
+   "date": "2026-02-27",
+   "note": "By Ben Adeyemi"
+  },
+  {
+   "id": "DOC6",
+   "name": "Benefits register, draft",
+   "date": "2026-02-20",
+   "note": "Three benefits with owners; from Priya Nair"
+  }
+ ],
+ "points": [
+  {
+   "title": "The facts about today are in. The decision is not.",
+   "text": "Team, systems, benefits and options are now sourced. The comparison of the options, the running costs and the plan are what the score still lacks."
+  },
+  {
+   "title": "Week 3 decides the gate.",
+   "text": "The baseline extract, the options analysis and the target design are all due on 6 March: about 16 days of work for 10 available. Move the target design to start now, or add a second pair of hands."
+  },
+  {
+   "title": "Agree the selection criteria before scoring.",
+   "text": "No deliverable owns the criteria and the field is empty. Set them with Dana Okoro this week, before the options analysis starts."
+  },
+  {
+   "title": "Turn the cost ranges into a cost model.",
+   "text": "The research gives sourced one-off ranges for three options. Running cost and lifespan are still empty for every option, and the budget has no year."
+  },
+  {
+   "title": "Measure the baseline as soon as the extract exists.",
+   "text": "The monthly reports support about 5,000 tickets a month, but the formal baseline is the December to February extract. The appraisal in week 4 cannot start without it."
+  },
+  {
+   "title": "No slack before the gate.",
+   "text": "The last deliverable is due on 2026-03-20, the day the case goes to Dana Okoro. Anything that slips in week 4 moves the gate."
+  }
+ ],
+ "deliverables": [
+  {
+   "id": "D01",
+   "name": "Problem deep dive",
+   "group": "What is the problem, and what is true today",
+   "week": 1,
+   "owner": "Sam Lee",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "light",
+   "have": "Problem statement with volumes and growth from the monthly ticket reports, validated by Dana Okoro.",
+   "from": [
+    "DOC2",
+    "DOC3"
+   ],
+   "missing": [],
+   "weeks": 1
+  },
+  {
+   "id": "D02",
+   "name": "Stakeholder identification",
+   "group": "What is the problem, and what is true today",
+   "week": 1,
+   "owner": "Sam Lee",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "light",
+   "have": "Sponsor, process owner, technical lead and the approvers are named, with who decides and who is consulted.",
+   "from": [
+    "DOC3"
+   ],
+   "missing": [
+    "A subject-matter expert for the Members table."
+   ],
+   "own_section": false,
+   "surfaces": "Indirectly, in Members and Project structure.",
+   "suggestion": "Keep it in the stakeholder register; the deck shows only the named roles.",
+   "weeks": 1
+  },
+  {
+   "id": "D03",
+   "name": "Benefit identification",
+   "group": "What is the problem, and what is true today",
+   "week": 1,
+   "owner": "Priya Nair",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "light",
+   "have": "Three benefits (B001 to B003) with a KPI, a target and an owner each.",
+   "from": [
+    "DOC6"
+   ],
+   "missing": [],
+   "weeks": 1
+  },
+  {
+   "id": "D04",
+   "name": "Baseline metrics",
+   "group": "What is the problem, and what is true today",
+   "week": 3,
+   "owner": "Priya Nair",
+   "status": "in progress",
+   "depends_on": [
+    "D03"
+   ],
+   "readiness": "partial",
+   "effort": "heavy",
+   "have": "Monthly reports give about 5,000 tickets a month, a mean time to resolve of 26 hours and customer satisfaction of 72%.",
+   "from": [
+    "DOC2"
+   ],
+   "missing": [
+    "The three-month extract for December to February as the formal baseline.",
+    "The cost of handling one ticket."
+   ],
+   "note": "The extract can be run from 2 March.",
+   "weeks": 1
+  },
+  {
+   "id": "D05",
+   "name": "Current systems and processes",
+   "group": "What is the problem, and what is true today",
+   "week": 2,
+   "owner": "Ben Adeyemi",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "medium",
+   "have": "A current-state note: the three systems, how they connect, the two processes and their owner.",
+   "from": [
+    "DOC5"
+   ],
+   "missing": [],
+   "weeks": 1
+  },
+  {
+   "id": "D06",
+   "name": "Options research",
+   "group": "What could solve it",
+   "week": 2,
+   "owner": "Sam Lee",
+   "status": "done",
+   "depends_on": [],
+   "readiness": "covered",
+   "effort": "heavy",
+   "have": "Eight candidates researched across every option family; four shortlisted; each figure with a source, a date and a confidence rating.",
+   "from": [
+    "DOC4"
+   ],
+   "missing": [],
+   "weeks": 1
+  },
+  {
+   "id": "D07",
+   "name": "Options analysis",
+   "group": "What could solve it",
+   "week": 3,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [
+    "D06"
+   ],
+   "readiness": "thin",
+   "effort": "medium",
+   "have": "The long list gives the shortlist and the evidence. Nothing is compared yet.",
+   "from": [
+    "DOC4"
+   ],
+   "missing": [
+    "Selection criteria, agreed before scoring.",
+    "Three options compared on the same rows and the same basis.",
+    "A recommendation and the reason for it."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D08",
+   "name": "Recommended solution and target design",
+   "group": "What could solve it",
+   "week": 3,
+   "owner": "Ben Adeyemi",
+   "status": "not started",
+   "depends_on": [
+    "D07"
+   ],
+   "readiness": "thin",
+   "effort": "medium",
+   "have": "A one-paragraph idea of a portal with sign-in, order status and help articles.",
+   "from": [
+    "DOC1 section 3"
+   ],
+   "missing": [
+    "What is in and out of scope.",
+    "Phases and what each one delivers.",
+    "The target design, including sign-in through the existing identity provider."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D09",
+   "name": "Risks, assumptions and constraints",
+   "group": "Is it worth it, and what could go wrong",
+   "week": 4,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [],
+   "readiness": "partial",
+   "effort": "light",
+   "have": "Three risks are listed (identity integration, adoption, team capacity) and three constraints appear in the text (six months, a budget ceiling, the existing identity provider).",
+   "from": [
+    "DOC1 section 4"
+   ],
+   "missing": [
+    "Probability, impact and an owner for each risk.",
+    "An explicit list of assumptions, each with someone who validates it.",
+    "Risks specific to each option."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D10",
+   "name": "Whole-life cost",
+   "group": "Is it worth it, and what could go wrong",
+   "week": 4,
+   "owner": "Finance",
+   "status": "not started",
+   "depends_on": [
+    "D07"
+   ],
+   "readiness": "thin",
+   "effort": "medium",
+   "have": "Sourced one-off cost ranges for the shortlisted options.",
+   "from": [
+    "DOC4"
+   ],
+   "missing": [
+    "Running cost by year for each option.",
+    "The cost of the status quo.",
+    "The lifespan of each option."
+   ],
+   "own_section": false,
+   "surfaces": "The OPEX, CAPEX and lifespan rows on the options slide, and the Project budget slide.",
+   "suggestion": "Add a cost view by year for each option, or state that the budget workbook carries it.",
+   "weeks": 1
+  },
+  {
+   "id": "D11",
+   "name": "Benefit quantification and appraisal",
+   "group": "Is it worth it, and what could go wrong",
+   "week": 4,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [
+    "D04",
+    "D10"
+   ],
+   "readiness": "missing",
+   "effort": "medium",
+   "have": "",
+   "from": [],
+   "missing": [
+    "A money value for each cashable benefit.",
+    "NPV, IRR and payback for each option.",
+    "Sensitivity: what happens if adoption is slower."
+   ],
+   "note": "Cannot start before the baselines (week 3) and the cost model (week 4).",
+   "own_section": false,
+   "surfaces": "Nowhere. Expected benefits asks for KPIs and values, with no line for money.",
+   "suggestion": "Add NPV, payback and the switching values to the budget slide or to an appendix slide.",
+   "weeks": 1
+  },
+  {
+   "id": "D12",
+   "name": "Resources, timeline and governance",
+   "group": "Can we deliver it, and is the case ready",
+   "week": 4,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [
+    "D08"
+   ],
+   "readiness": "thin",
+   "effort": "medium",
+   "have": "A wish to be live within six months of approval. The sponsor is named.",
+   "from": [
+    "DOC1 sections 3 and 4"
+   ],
+   "missing": [
+    "Phases and milestones.",
+    "Effort by role and by period.",
+    "Steering committee members, and how decisions are escalated."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D13",
+   "name": "Business case assembly",
+   "group": "Can we deliver it, and is the case ready",
+   "week": 5,
+   "owner": "Sam Lee",
+   "status": "not started",
+   "depends_on": [
+    "D07",
+    "D10",
+    "D11",
+    "D12"
+   ],
+   "readiness": "missing",
+   "effort": "medium",
+   "have": "",
+   "from": [],
+   "missing": [
+    "Assembly of the deck.",
+    "A consistency check across numbers, scope and timeline.",
+    "The decision slide."
+   ],
+   "weeks": 1
+  },
+  {
+   "id": "D14",
+   "name": "Challenge review",
+   "group": "Can we deliver it, and is the case ready",
+   "week": 5,
+   "owner": "Marcus Webb",
+   "status": "not started",
+   "depends_on": [
+    "D13"
+   ],
+   "readiness": "missing",
+   "effort": "light",
+   "have": "",
+   "from": [],
+   "missing": [
+    "A hostile read by people outside the team.",
+    "The hardest questions on cost, options and capacity.",
+    "A revision list and a rehearsal."
+   ],
+   "weeks": 1
+  }
+ ],
+ "sections": [
+  {
+   "ref": "Slide 3",
+   "name": "Project",
+   "fields": [
+    {
+     "id": "3.1",
+     "name": "Name",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Helios customer self-service portal.",
+     "from": [
+      "DOC1 title"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": []
+    },
+    {
+     "id": "3.2",
+     "name": "Business area",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Customer Operations.",
+     "from": [
+      "DOC1 title"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": []
+    },
+    {
+     "id": "3.3",
+     "name": "Members",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Sponsor: Dana Okoro. Project manager: Sam Lee. Process owner: Priya Nair. Technical lead and architect: Ben Adeyemi.",
+     "from": [
+      "DOC3"
+     ],
+     "issues": [],
+     "missing": [
+      "Subject-matter expert."
+     ],
+     "produced_by": [
+      "D02",
+      "D12"
+     ]
+    },
+    {
+     "id": "3.4",
+     "name": "Development / maintenance",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "New development, confirmed by Dana Okoro on 2026-02-20.",
+     "from": [
+      "DOC3"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": []
+    }
+   ]
+  },
+  {
+   "ref": "Slide 4",
+   "name": "Context",
+   "fields": [
+    {
+     "id": "4.1",
+     "name": "Current system",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Agents handle tickets in the ticketing system; order data sits in the order-management system; customers sign in through the existing identity provider. The note shows how the three connect.",
+     "from": [
+      "DOC5"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D05"
+     ]
+    },
+    {
+     "id": "4.2",
+     "name": "Technical / functional obsolescence",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Tickets of the two types grew by about 8% over the last year and are all handled by hand.",
+     "from": [
+      "DOC2"
+     ],
+     "issues": [],
+     "missing": [
+      "What the current tools cannot do, as one list."
+     ],
+     "produced_by": [
+      "D01",
+      "D05"
+     ]
+    },
+    {
+     "id": "4.3",
+     "name": "Main processes affected",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Password reset and order-status enquiry, both owned by Priya Nair.",
+     "from": [
+      "DOC5",
+      "DOC3"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D05",
+      "D02"
+     ]
+    },
+    {
+     "id": "4.4",
+     "name": "Objectives",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Cut password-reset and order-status tickets by 50% within 6 months of launch.",
+     "from": [
+      "DOC1 section 2"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D01",
+      "D03"
+     ]
+    },
+    {
+     "id": "4.5",
+     "name": "Expected results",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "unverified",
+     "have": "Targets for three results: 50% fewer tickets of the two types, time to resolve from 26 hours to instant for self-service, customer satisfaction from 72% to 80%.",
+     "from": [
+      "DOC6"
+     ],
+     "issues": [],
+     "missing": [
+      "Measured baselines behind the targets (week 3)."
+     ],
+     "produced_by": [
+      "D03",
+      "D04"
+     ]
+    },
+    {
+     "id": "4.6",
+     "name": "Strategic alignment",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "The Customer Operations goal of lower customer effort and lower cost to serve.",
+     "from": [
+      "DOC1 section 1"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D01"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 5",
+   "name": "Options of solutions",
+   "fields": [
+    {
+     "id": "5.1",
+     "name": "Description",
+     "weight": 2,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Four shortlisted options: do nothing, an FAQ page with reply macros, build a self-service portal, buy a SaaS portal. Four other candidates were rejected, each with a reason.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "The options written up for the slide.",
+      "Which alternative is shown as option 2."
+     ],
+     "produced_by": [
+      "D06",
+      "D07"
+     ]
+    },
+    {
+     "id": "5.2",
+     "name": "Main opportunities",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "unverified",
+     "have": "Benefit evidence is recorded for each shortlisted option.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "Opportunities compared on the same rows."
+     ],
+     "produced_by": [
+      "D06",
+      "D07"
+     ]
+    },
+    {
+     "id": "5.3",
+     "name": "Main risks and disadvantages",
+     "weight": 1,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "The long list gives the main drawback of each rejected candidate; nothing yet for the shortlisted ones.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "Risks for each shortlisted option, on the same scale."
+     ],
+     "produced_by": [
+      "D07",
+      "D09"
+     ]
+    },
+    {
+     "id": "5.4",
+     "name": "Impact on benefits",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "Evidence per option: 40 to 60% fewer contacts for a portal (independent benchmark), 30 to 40% for the SaaS portal (independent review), 3 to 4% for the FAQ page (internal pilot).",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "The effect of each option on the 50% target, and when it arrives."
+     ],
+     "produced_by": [
+      "D07",
+      "D03",
+      "D11"
+     ]
+    },
+    {
+     "id": "5.5",
+     "name": "Timeline",
+     "weight": 1,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "A wish to be live within six months, for the portal idea.",
+     "from": [
+      "DOC1 section 3"
+     ],
+     "issues": [],
+     "missing": [
+      "A timeline for each option."
+     ],
+     "produced_by": [
+      "D07",
+      "D12"
+     ]
+    },
+    {
+     "id": "5.6",
+     "name": "OPEX",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "A yearly subscription is noted for the SaaS portal. No amount is given for any option.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "Running cost per year for each option.",
+      "Today's running cost for the status quo."
+     ],
+     "produced_by": [
+      "D10"
+     ]
+    },
+    {
+     "id": "5.7",
+     "name": "CAPEX",
+     "weight": 2,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Sourced one-off ranges: build $450,000 to $550,000; SaaS portal $220,000 to $280,000; FAQ page $30,000 to $50,000.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "One figure per option with its basis, agreed with Finance."
+     ],
+     "produced_by": [
+      "D10"
+     ]
+    },
+    {
+     "id": "5.8",
+     "name": "Lifespan",
+     "weight": 1,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "The expected life of each option."
+     ],
+     "produced_by": [
+      "D10",
+      "D08"
+     ],
+     "from": [],
+     "quality": null
+    }
+   ]
+  },
+  {
+   "ref": "Slide 6",
+   "name": "Recommended solution",
+   "fields": [
+    {
+     "id": "6.1",
+     "name": "Selection criteria used",
+     "weight": 2,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "A weighted list of criteria, agreed before the options are scored."
+     ],
+     "produced_by": [],
+     "suggested_home": "Options analysis.",
+     "from": [],
+     "quality": null
+    },
+    {
+     "id": "6.2",
+     "name": "Detailed description of the recommended solution",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "One paragraph: a portal where customers reset passwords, check orders and read help articles.",
+     "from": [
+      "DOC1 section 3"
+     ],
+     "issues": [],
+     "missing": [
+      "Scope in and scope out.",
+      "Phasing.",
+      "The target design."
+     ],
+     "produced_by": [
+      "D08",
+      "D06"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 7",
+   "name": "Expected benefits",
+   "fields": [
+    {
+     "id": "7.1",
+     "name": "Description",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Three benefits: fewer tickets of the two types (owner Priya Nair), faster resolution (Priya Nair), higher customer satisfaction (Dana Okoro).",
+     "from": [
+      "DOC6"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D03"
+     ]
+    },
+    {
+     "id": "7.2",
+     "name": "KPI",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "Monthly tickets of the two types; mean time to resolve; customer satisfaction score.",
+     "from": [
+      "DOC6"
+     ],
+     "issues": [],
+     "missing": [],
+     "produced_by": [
+      "D03",
+      "D04"
+     ]
+    },
+    {
+     "id": "7.3",
+     "name": "Actual value",
+     "weight": 2,
+     "readiness": "partial",
+     "quality": "unverified",
+     "have": "About 5,000 tickets a month, a mean time to resolve of 26 hours and customer satisfaction of 72%, from the monthly reports.",
+     "from": [
+      "DOC2"
+     ],
+     "issues": [],
+     "missing": [
+      "The three-month extract that sets the formal baseline (week 3)."
+     ],
+     "produced_by": [
+      "D04"
+     ]
+    },
+    {
+     "id": "7.4",
+     "name": "Target value",
+     "weight": 2,
+     "readiness": "covered",
+     "quality": "sound",
+     "have": "50% lower within 6 months of launch.",
+     "from": [
+      "DOC1 section 2"
+     ],
+     "issues": [],
+     "missing": [
+      "A money value for the target."
+     ],
+     "produced_by": [
+      "D03",
+      "D11"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 8",
+   "name": "Assumptions, constraints, risks",
+   "fields": [
+    {
+     "id": "8.1",
+     "name": "Assumptions",
+     "weight": 1,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "An explicit list, each assumption with someone who validates it."
+     ],
+     "produced_by": [
+      "D09",
+      "D10"
+     ],
+     "note": "Implied in the outline, not stated: the identity provider supports customer sign-in without a licence upgrade.",
+     "from": [],
+     "quality": null
+    },
+    {
+     "id": "8.2",
+     "name": "Constraints",
+     "weight": 1,
+     "readiness": "covered",
+     "quality": "unverified",
+     "have": "Live within six months; a budget ceiling of $550,000; sign-in through the existing identity provider; the data-residency policy.",
+     "from": [
+      "DOC3",
+      "DOC1 section 4"
+     ],
+     "issues": [],
+     "missing": [
+      "Validation of the list by Dana Okoro."
+     ],
+     "produced_by": [
+      "D09",
+      "D05"
+     ]
+    },
+    {
+     "id": "8.3",
+     "name": "Risks",
+     "weight": 2,
+     "readiness": "partial",
+     "quality": "unverified",
+     "have": "Three risks: identity integration, customer adoption, team capacity.",
+     "from": [
+      "DOC1 section 4"
+     ],
+     "issues": [
+      "None of the three is rated, so nothing separates the serious risk from the others."
+     ],
+     "missing": [
+      "Probability, impact and owner.",
+      "A response for each."
+     ],
+     "produced_by": [
+      "D09"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 9",
+   "name": "Project plan (timeline)",
+   "fields": [
+    {
+     "id": "9.1",
+     "name": "Timeline",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "weak",
+     "have": "Live within six months of approval.",
+     "from": [
+      "DOC1 section 3"
+     ],
+     "issues": [
+      "Six months is a wish: no phase, milestone or estimate stands behind it."
+     ],
+     "missing": [
+      "Phases and milestones.",
+      "Dependencies, including the identity provider."
+     ],
+     "produced_by": [
+      "D12",
+      "D08"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 10",
+   "name": "Project structure",
+   "fields": [
+    {
+     "id": "10.1",
+     "name": "Structure chart",
+     "weight": 1,
+     "readiness": "partial",
+     "quality": "sound",
+     "have": "Sponsor Dana Okoro; project manager Sam Lee; Support Operations (Priya Nair), Security (Marcus Webb), Legal and Compliance (Hana Sato) and Finance, each with their role.",
+     "from": [
+      "DOC3"
+     ],
+     "issues": [],
+     "missing": [
+      "Steering committee membership.",
+      "The chart itself."
+     ],
+     "produced_by": [
+      "D12",
+      "D02"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 11",
+   "name": "Project resource plan",
+   "fields": [
+    {
+     "id": "11.1",
+     "name": "Resource plan",
+     "weight": 1,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "Effort by role and by period.",
+      "Existing staff, and new or external people."
+     ],
+     "produced_by": [
+      "D12",
+      "D10"
+     ],
+     "from": [],
+     "quality": null
+    }
+   ]
+  },
+  {
+   "ref": "Slide 12",
+   "name": "Project budget",
+   "fields": [
+    {
+     "id": "12.1",
+     "name": "Budget",
+     "weight": 2,
+     "readiness": "thin",
+     "quality": "unverified",
+     "have": "A sourced build range of $450,000 to $550,000. No budget by year.",
+     "from": [
+      "DOC4"
+     ],
+     "issues": [],
+     "missing": [
+      "Budget by year.",
+      "CAPEX and OPEX.",
+      "Contingency."
+     ],
+     "produced_by": [
+      "D10",
+      "D11",
+      "D12"
+     ]
+    }
+   ]
+  },
+  {
+   "ref": "Slide 13",
+   "name": "Decision: gate sign-off",
+   "fields": [
+    {
+     "id": "13.1",
+     "name": "Approvals requested",
+     "weight": 1,
+     "readiness": "missing",
+     "issues": [],
+     "missing": [
+      "Recommended option: waits on the options analysis (week 3).",
+      "Timeline and resource plan: waits on week 4.",
+      "Budget: waits on the cost model (week 4)."
+     ],
+     "produced_by": [
+      "D13",
+      "D14"
+     ],
+     "from": [],
+     "quality": null
+    }
+   ]
+  }
+ ],
+ "history": [
+  {
+   "date": "2026-02-16",
+   "score": 34,
+   "completeness": 40,
+   "evidence": 84,
+   "counts": {
+    "covered": 7,
+    "partial": 6,
+    "thin": 11,
+    "missing": 8
+   },
+   "fields": {
+    "3.1": "covered/sound",
+    "3.2": "covered/sound",
+    "3.3": "partial/unverified",
+    "3.4": "thin/unverified",
+    "4.1": "partial/unverified",
+    "4.2": "thin/unverified",
+    "4.3": "covered/unverified",
+    "4.4": "covered/sound",
+    "4.5": "partial/unverified",
+    "4.6": "covered/sound",
+    "5.1": "thin/unverified",
+    "5.2": "thin/unverified",
+    "5.3": "missing",
+    "5.4": "missing",
+    "5.5": "thin/unverified",
+    "5.6": "missing",
+    "5.7": "thin/weak",
+    "5.8": "missing",
+    "6.1": "missing",
+    "6.2": "thin/unverified",
+    "7.1": "partial/unverified",
+    "7.2": "covered/sound",
+    "7.3": "thin/weak",
+    "7.4": "covered/sound",
+    "8.1": "missing",
+    "8.2": "partial/unverified",
+    "8.3": "partial/unverified",
+    "9.1": "thin/weak",
+    "10.1": "thin/sound",
+    "11.1": "missing",
+    "12.1": "thin/weak",
+    "13.1": "missing"
+   }
+  },
+  {
+   "date": "2026-03-02",
+   "score": 50,
+   "completeness": 54,
+   "evidence": 92,
+   "counts": {
+    "covered": 11,
+    "partial": 9,
+    "thin": 7,
+    "missing": 5
+   },
+   "fields": {
+    "3.1": "covered/sound",
+    "3.2": "covered/sound",
+    "3.3": "partial/sound",
+    "3.4": "covered/sound",
+    "4.1": "covered/sound",
+    "4.2": "partial/sound",
+    "4.3": "covered/sound",
+    "4.4": "covered/sound",
+    "4.5": "partial/unverified",
+    "4.6": "covered/sound",
+    "5.1": "partial/sound",
+    "5.2": "partial/unverified",
+    "5.3": "thin/unverified",
+    "5.4": "thin/unverified",
+    "5.5": "thin/unverified",
+    "5.6": "thin/unverified",
+    "5.7": "partial/sound",
+    "5.8": "missing",
+    "6.1": "missing",
+    "6.2": "thin/unverified",
+    "7.1": "covered/sound",
+    "7.2": "covered/sound",
+    "7.3": "partial/unverified",
+    "7.4": "covered/sound",
+    "8.1": "missing",
+    "8.2": "covered/unverified",
+    "8.3": "partial/unverified",
+    "9.1": "thin/weak",
+    "10.1": "partial/sound",
+    "11.1": "missing",
+    "12.1": "thin/unverified",
+    "13.1": "missing"
+   }
+  }
+ ],
+ "computed": {
+  "score": 50,
+  "completeness": 54,
+  "evidence": 92,
+  "verdict": {
+   "code": "early",
+   "label": "Early: mostly gaps",
+   "ready_at": 85,
+   "draft_at": 60
+  },
+  "counts": {
+   "fields": {
+    "covered": 11,
+    "partial": 9,
+    "thin": 7,
+    "missing": 5
+   },
+   "quality": {
+    "sound": 15,
+    "unverified": 11,
+    "weak": 1
+   },
+   "deliverables": {
+    "covered": 5,
+    "partial": 2,
+    "thin": 4,
+    "missing": 3
+   },
+   "effort": {
+    "light": 5,
+    "medium": 7,
+    "heavy": 2
+   },
+   "status": {
+    "not started": 8,
+    "in progress": 1,
+    "done": 5
+   }
+  },
+  "sections": [
+   {
+    "ref": "Slide 3",
+    "name": "Project",
+    "fields": 4,
+    "weight": 4,
+    "score": 90
+   },
+   {
+    "ref": "Slide 4",
+    "name": "Context",
+    "fields": 6,
+    "weight": 6,
+    "score": 85
+   },
+   {
+    "ref": "Slide 5",
+    "name": "Options of solutions",
+    "fields": 8,
+    "weight": 12,
+    "score": 36
+   },
+   {
+    "ref": "Slide 6",
+    "name": "Recommended solution",
+    "fields": 2,
+    "weight": 4,
+    "score": 12
+   },
+   {
+    "ref": "Slide 7",
+    "name": "Expected benefits",
+    "fields": 4,
+    "weight": 6,
+    "score": 83
+   },
+   {
+    "ref": "Slide 8",
+    "name": "Assumptions, constraints, risks",
+    "fields": 3,
+    "weight": 4,
+    "score": 44
+   },
+   {
+    "ref": "Slide 9",
+    "name": "Project plan (timeline)",
+    "fields": 1,
+    "weight": 2,
+    "score": 15
+   },
+   {
+    "ref": "Slide 10",
+    "name": "Project structure",
+    "fields": 1,
+    "weight": 1,
+    "score": 60
+   },
+   {
+    "ref": "Slide 11",
+    "name": "Project resource plan",
+    "fields": 1,
+    "weight": 1,
+    "score": 0
+   },
+   {
+    "ref": "Slide 12",
+    "name": "Project budget",
+    "fields": 1,
+    "weight": 2,
+    "score": 24
+   },
+   {
+    "ref": "Slide 13",
+    "name": "Decision: gate sign-off",
+    "fields": 1,
+    "weight": 1,
+    "score": 0
+   }
+  ],
+  "blockers": [
+   {
+    "id": "5.4",
+    "name": "Impact on benefits",
+    "section": "Slide 5",
+    "why": "thin"
+   },
+   {
+    "id": "5.6",
+    "name": "OPEX",
+    "section": "Slide 5",
+    "why": "thin"
+   },
+   {
+    "id": "6.1",
+    "name": "Selection criteria used",
+    "section": "Slide 6",
+    "why": "missing"
+   },
+   {
+    "id": "6.2",
+    "name": "Detailed description of the recommended solution",
+    "section": "Slide 6",
+    "why": "thin"
+   },
+   {
+    "id": "9.1",
+    "name": "Timeline",
+    "section": "Slide 9",
+    "why": "thin"
+   },
+   {
+    "id": "12.1",
+    "name": "Budget",
+    "section": "Slide 12",
+    "why": "thin"
+   }
+  ],
+  "days": {
+   "low": 38,
+   "high": 65,
+   "remaining_low": 26,
+   "remaining_high": 44
+  },
+  "plan": {
+   "rows": [
+    {
+     "id": "D01",
+     "name": "Problem deep dive",
+     "week": 1,
+     "week_end": 1,
+     "due": "2026-02-20",
+     "owner": "Sam Lee",
+     "status": "done",
+     "effort": "light",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D02",
+     "name": "Stakeholder identification",
+     "week": 1,
+     "week_end": 1,
+     "due": "2026-02-20",
+     "owner": "Sam Lee",
+     "status": "done",
+     "effort": "light",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D03",
+     "name": "Benefit identification",
+     "week": 1,
+     "week_end": 1,
+     "due": "2026-02-20",
+     "owner": "Priya Nair",
+     "status": "done",
+     "effort": "light",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D05",
+     "name": "Current systems and processes",
+     "week": 2,
+     "week_end": 2,
+     "due": "2026-02-27",
+     "owner": "Ben Adeyemi",
+     "status": "done",
+     "effort": "medium",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D06",
+     "name": "Options research",
+     "week": 2,
+     "week_end": 2,
+     "due": "2026-02-27",
+     "owner": "Sam Lee",
+     "status": "done",
+     "effort": "heavy",
+     "gain": 0.0,
+     "flags": []
+    },
+    {
+     "id": "D04",
+     "name": "Baseline metrics",
+     "week": 3,
+     "week_end": 3,
+     "due": "2026-03-06",
+     "owner": "Priya Nair",
+     "status": "in progress",
+     "effort": "heavy",
+     "gain": 3.6,
+     "flags": []
+    },
+    {
+     "id": "D07",
+     "name": "Options analysis",
+     "week": 3,
+     "week_end": 3,
+     "due": "2026-03-06",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 6.6,
+     "flags": []
+    },
+    {
+     "id": "D08",
+     "name": "Recommended solution and target design",
+     "week": 3,
+     "week_end": 3,
+     "due": "2026-03-06",
+     "owner": "Ben Adeyemi",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 6.7,
+     "flags": []
+    },
+    {
+     "id": "D09",
+     "name": "Risks, assumptions and constraints",
+     "week": 4,
+     "week_end": 4,
+     "due": "2026-03-13",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "light",
+     "gain": 4.9,
+     "flags": []
+    },
+    {
+     "id": "D10",
+     "name": "Whole-life cost",
+     "week": 4,
+     "week_end": 4,
+     "due": "2026-03-13",
+     "owner": "Finance",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 10.1,
+     "flags": []
+    },
+    {
+     "id": "D11",
+     "name": "Benefit quantification and appraisal",
+     "week": 4,
+     "week_end": 4,
+     "due": "2026-03-13",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 2.9,
+     "flags": []
+    },
+    {
+     "id": "D12",
+     "name": "Resources, timeline and governance",
+     "week": 4,
+     "week_end": 4,
+     "due": "2026-03-13",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 7.1,
+     "flags": []
+    },
+    {
+     "id": "D13",
+     "name": "Business case assembly",
+     "week": 5,
+     "week_end": 5,
+     "due": "2026-03-20",
+     "owner": "Sam Lee",
+     "status": "not started",
+     "effort": "medium",
+     "gain": 1.2,
+     "flags": []
+    },
+    {
+     "id": "D14",
+     "name": "Challenge review",
+     "week": 5,
+     "week_end": 5,
+     "due": "2026-03-20",
+     "owner": "Marcus Webb",
+     "status": "not started",
+     "effort": "light",
+     "gain": 1.2,
+     "flags": []
+    }
+   ],
+   "weeks": [
+    {
+     "week": 1,
+     "starts": "2026-02-16",
+     "load": 0.0,
+     "over": false
+    },
+    {
+     "week": 2,
+     "starts": "2026-02-23",
+     "load": 0.0,
+     "over": false
+    },
+    {
+     "week": 3,
+     "starts": "2026-03-02",
+     "load": 16.0,
+     "over": true
+    },
+    {
+     "week": 4,
+     "starts": "2026-03-09",
+     "load": 13.5,
+     "over": true
+    },
+    {
+     "week": 5,
+     "starts": "2026-03-16",
+     "load": 5.5,
+     "over": false
+    }
+   ],
+   "capacity": 10,
+   "last_due": "2026-03-20",
+   "slack_days": 0,
+   "flags": [
+    "Week 3: about 16.0 days of work for 10 available",
+    "Week 4: about 13.5 days of work for 10 available",
+    "4.2 Technical / functional obsolescence (Slide 4): every deliverable that produces it is done, but it is still partial, sound",
+    "5.6 points sit in fields that no open deliverable produces"
+   ]
+  },
+  "unassigned_gain": 5.6,
+  "changes": {
+   "since": "2026-02-16",
+   "score_from": 34,
+   "delta": 16,
+   "up": [
+    {
+     "id": "3.3",
+     "name": "Members",
+     "section": "Slide 3",
+     "from": "partial/unverified",
+     "to": "partial/sound"
+    },
+    {
+     "id": "3.4",
+     "name": "Development / maintenance",
+     "section": "Slide 3",
+     "from": "thin/unverified",
+     "to": "covered/sound"
+    },
+    {
+     "id": "4.1",
+     "name": "Current system",
+     "section": "Slide 4",
+     "from": "partial/unverified",
+     "to": "covered/sound"
+    },
+    {
+     "id": "4.2",
+     "name": "Technical / functional obsolescence",
+     "section": "Slide 4",
+     "from": "thin/unverified",
+     "to": "partial/sound"
+    },
+    {
+     "id": "4.3",
+     "name": "Main processes affected",
+     "section": "Slide 4",
+     "from": "covered/unverified",
+     "to": "covered/sound"
+    },
+    {
+     "id": "5.1",
+     "name": "Description",
+     "section": "Slide 5",
+     "from": "thin/unverified",
+     "to": "partial/sound"
+    },
+    {
+     "id": "5.2",
+     "name": "Main opportunities",
+     "section": "Slide 5",
+     "from": "thin/unverified",
+     "to": "partial/unverified"
+    },
+    {
+     "id": "5.3",
+     "name": "Main risks and disadvantages",
+     "section": "Slide 5",
+     "from": "missing",
+     "to": "thin/unverified"
+    },
+    {
+     "id": "5.4",
+     "name": "Impact on benefits",
+     "section": "Slide 5",
+     "from": "missing",
+     "to": "thin/unverified"
+    },
+    {
+     "id": "5.6",
+     "name": "OPEX",
+     "section": "Slide 5",
+     "from": "missing",
+     "to": "thin/unverified"
+    },
+    {
+     "id": "5.7",
+     "name": "CAPEX",
+     "section": "Slide 5",
+     "from": "thin/weak",
+     "to": "partial/sound"
+    },
+    {
+     "id": "7.1",
+     "name": "Description",
+     "section": "Slide 7",
+     "from": "partial/unverified",
+     "to": "covered/sound"
+    },
+    {
+     "id": "7.3",
+     "name": "Actual value",
+     "section": "Slide 7",
+     "from": "thin/weak",
+     "to": "partial/unverified"
+    },
+    {
+     "id": "8.2",
+     "name": "Constraints",
+     "section": "Slide 8",
+     "from": "partial/unverified",
+     "to": "covered/unverified"
+    },
+    {
+     "id": "10.1",
+     "name": "Structure chart",
+     "section": "Slide 10",
+     "from": "thin/sound",
+     "to": "partial/sound"
+    },
+    {
+     "id": "12.1",
+     "name": "Budget",
+     "section": "Slide 12",
+     "from": "thin/weak",
+     "to": "thin/unverified"
+    }
+   ],
+   "down": []
+  },
+  "formula": "Each field scores weight x readiness (covered 1, partial 0.6, thin 0.3, missing 0) x quality (sound 1, unverified 0.8, weak 0.5). The score is the points earned as a share of the points available."
+ }
+}
+</script>
+<!-- DATA END -->
+
+<script>
+(function () {
+  'use strict';
+  var READY = ['covered', 'partial', 'thin', 'missing'];
+  var EFFORT = ['light', 'medium', 'heavy'];
+  var READY_WORD = { covered: 'Covered', partial: 'Partial', thin: 'Thin', missing: 'Missing' };
+  var EFFORT_WORD = { light: 'Light', medium: 'Medium', heavy: 'Heavy' };
+  var app = document.getElementById('app');
+  var warnings = [];
+
+  function h(tag, attrs) {
+    var el = document.createElement(tag), i, k, c;
+    if (attrs) for (k in attrs) {
+      if (attrs[k] === null || attrs[k] === undefined || attrs[k] === false) continue;
+      if (k === 'class') el.className = attrs[k]; else if (k === 'text') el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]);
+    }
+    for (i = 2; i < arguments.length; i++) {
+      c = arguments[i];
+      if (c === null || c === undefined || c === false) continue;
+      if (Array.isArray(c)) c.forEach(function (x) { if (x) el.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); });
+      else el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+    }
+    return el;
+  }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function arr(x) { return Array.isArray(x) ? x : (x === undefined || x === null || x === '' ? [] : [x]); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  var data;
+  try { data = JSON.parse(document.getElementById('readiness-data').textContent); }
+  catch (e) {
+    app.appendChild(h('div', { class: 'wrap' }, h('div', { class: 'warn-box' }, h('b', { text: 'The data block is not valid JSON. ' }), String(e.message))));
+    return;
+  }
+  var meta = data.meta || {};
+  var c = data.computed || null;
+  var days = meta.effort_days || { light: [1, 2], medium: [3, 5], heavy: [6, 10] };
+  var deliverables = arr(data.deliverables), sections = arr(data.sections), points = arr(data.points), docs = arr(data.documents);
+  var QUAL = ['sound', 'unverified', 'weak'];
+  var QUAL_WORD = { sound: 'Sound', unverified: 'Unverified', weak: 'Weak' };
+  var basis = meta.basis_name || 'documentation';
+
+  var byId = {}, feeds = {};
+  deliverables.forEach(function (d) {
+    d.id = String(d.id); byId[d.id] = d; feeds[d.id] = [];
+    if (READY.indexOf(d.readiness) < 0) d.readiness = 'missing';
+    if (EFFORT.indexOf(d.effort) < 0) d.effort = 'medium';
+    d.week = parseInt(d.week, 10) || 1; d.weeks = Math.max(1, parseInt(d.weeks, 10) || 1);
+    d.status = d.status || 'not started';
+  });
+  var weeks = Math.max(1, parseInt(meta.weeks, 10) || deliverables.reduce(function (m, d) { return Math.max(m, d.week + d.weeks - 1); }, 1));
+  var fields = [];
+  sections.forEach(function (s) {
+    arr(s.fields).forEach(function (f) {
+      f.id = String(f.id); f.section = s;
+      if (READY.indexOf(f.readiness) < 0) f.readiness = 'missing';
+      f.produced_by = arr(f.produced_by).map(String);
+      f.produced_by.forEach(function (id) { if (byId[id]) feeds[id].push(f); else warnings.push('Field ' + f.id + ' names deliverable "' + id + '", which is not in the list.'); });
+      fields.push(f);
+    });
+  });
+  if (!c) warnings.push('The score and the plan have not been computed. Run scripts/readiness_map.py on the data to produce this page.');
+  function count(list, key, values) { var n = {}; values.forEach(function (v) { n[v] = 0; }); list.forEach(function (x) { if (n[x[key]] !== undefined) n[x[key]]++; }); return n; }
+  var fc = count(fields, 'readiness', READY), qc = count(fields, 'quality', QUAL), ec = count(deliverables.filter(function (d) { return d.status !== 'done'; }), 'effort', EFFORT);
+  var planRow = {};
+  if (c) arr(c.plan.rows).forEach(function (r) { planRow[r.id] = r; });
+  function weekLabel(d) { return 'W' + d.week + (d.weeks > 1 ? '–' + (d.week + d.weeks - 1) : ''); }
+
+  // ---- small parts
+  function meter(r) { return h('span', { class: 'st ' + r }, h('span', { class: 'pips', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), READY_WORD[r]); }
+  function qual(q) { return q ? h('span', { class: 'ql ' + q }, QUAL_WORD[q] || q) : null; }
+  function effort(e) { return h('span', { class: 'ef ' + e }, h('span', { class: 'sw', 'aria-hidden': 'true' }), EFFORT_WORD[e]); }
+  function bar(counts, values, words, label, kind) {
+    return [
+      h('div', { class: 'bar', role: 'img', 'aria-label': label + ': ' + values.map(function (v) { return words[v] + ' ' + counts[v]; }).join(', ') },
+        values.filter(function (v) { return counts[v] > 0; }).map(function (v) { return h('div', { class: 'seg ' + v, style: 'flex:' + counts[v] + ' 1 0' }, counts[v]); })),
+      h('div', { class: 'legend' }, values.map(function (v) {
+        return h('span', null, kind === 'ready' ? meter(v) : kind === 'qual' ? qual(v) : effort(v), ' ', h('span', { class: 'num muted' }, String(counts[v])));
+      }))
+    ];
+  }
+  function list(items, empty) {
+    items = arr(items);
+    return items.length ? h('ul', null, items.map(function (x) { return h('li', { text: x }); })) : h('span', { class: 'muted', text: empty });
+  }
+  function dChip(id) {
+    var d = byId[id];
+    if (!d) return h('span', { class: 'chip' }, id + ' (unknown)');
+    return h('a', { class: 'chip', href: '#d-' + slug(d.id) }, h('span', { class: 'w' }, weekLabel(d)), d.name);
+  }
+  function fChip(f) { return h('a', { class: 'chip', href: '#f-' + slug(f.id) }, h('span', { class: 'w' }, f.section.ref || ''), f.name); }
+  function fById(id) { for (var i = 0; i < fields.length; i++) if (fields[i].id === String(id)) return fields[i]; return null; }
+
+  // ---- header
+  var wrap = h('div', { class: 'wrap' });
+  var project = meta.project || 'Project';
+  document.title = project + ' business case readiness';
+  wrap.appendChild(h('header', { class: 'top' },
+    h('div', { class: 'eyebrow', text: meta.eyebrow || 'Business case readiness map' }),
+    h('h1', { text: meta.title || ('How ready the ' + project + ' business case is') }),
+    meta.lede ? h('p', { class: 'lede', text: meta.lede }) : null,
+    docs.length ? h('div', { class: 'inputs' }, docs.map(function (d) {
+      return h('div', { class: 'input' }, h('span', { class: 'lab', text: 'Source ' + d.id }), h('b', { text: d.name || '' }), h('span', { class: 'small muted', text: [d.date, d.note].filter(Boolean).join(' · ') }));
+    })) : null,
+    h('p', { class: 'small muted' },
+      (meta.assessed_on ? 'Assessed on ' + meta.assessed_on : 'Assessment date not given') + (meta.assessed_by ? ' by ' + meta.assessed_by : '') + (meta.run ? ' · run ' + meta.run : '') + '. ' + (meta.caveat || 'Ratings and effort sizes are a first read to validate with the project manager and the sponsor.'))
+  ));
+  if (warnings.length) wrap.appendChild(h('div', { class: 'warn-box', role: 'alert' }, h('b', { text: 'Check the data: ' + plural(warnings.length, 'problem', 'problems') + '.' }), list(warnings, '')));
+
+  var navLinks = [['summary', 'Score'], ['points', 'Points to act on'], ['plan', 'Plan'], ['business-case', 'Business case'], ['deliverables', 'Deliverables'], ['fit', 'Template fit']];
+  var flt = h('div', { class: 'flt', role: 'group', 'aria-label': 'Show fields' }, h('span', { class: 'lab', text: 'Show' }),
+    [['all', 'All']].concat(READY.map(function (r) { return [r, READY_WORD[r]]; })).concat([['issues', 'Quality issues']]).map(function (p) {
+      return h('button', { type: 'button', 'data-f': p[0], 'aria-pressed': p[0] === 'all' ? 'true' : 'false', text: p[1] });
+    }));
+  var nav = h('nav', { class: 'nav', 'aria-label': 'Sections' }, h('div', { class: 'wrap nav-in' },
+    h('div', { class: 'nav-links' }, navLinks.map(function (l) { return h('a', { href: '#' + l[0], text: l[1] }); })), flt));
+
+  // ---- score
+  var nF = fields.length, nD = deliverables.length;
+  var sum = h('section', { class: 'sec', id: 'summary' }, h('h2', { text: 'Where the business case stands' }));
+  if (c) {
+    var hist = arr(data.history), ch = c.changes;
+    sum.appendChild(h('div', { class: 'card score' },
+      h('div', null, h('div', { class: 'score-n num' }, String(c.score), h('small', { text: ' / 100' })), h('div', { style: 'margin-top:8px' }, h('span', { class: 'verdict ' + c.verdict.code, text: c.verdict.label }))),
+      h('div', { style: 'display:grid;gap:12px' },
+        h('div', { class: 'stats' },
+          h('div', { class: 'stat' }, h('b', { class: 'num', text: c.completeness + '%' }), h('span', { text: 'complete' })),
+          h('div', { class: 'stat' }, h('b', { class: 'num', text: c.evidence + '%' }), h('span', { text: 'of that content is reliable' })),
+          h('div', { class: 'stat' }, h('b', { class: 'num', text: String(c.blockers.length) }), h('span', { text: c.blockers.length === 1 ? 'blocker' : 'blockers' })),
+          h('div', { class: 'stat' }, h('b', { class: 'num', text: String(c.verdict.ready_at) }), h('span', { text: 'score to be ready' }))),
+        ch && ch.delta !== null ? h('p', null, h('b', { text: 'Since ' + ch.since + ': ' }), ch.score_from + ' → ' + c.score + ' (' + (ch.delta >= 0 ? '+' : '') + ch.delta + '). ' + plural(ch.up.length, 'field', 'fields') + ' moved up, ' + ch.down.length + ' down.') : h('p', { class: 'muted', text: 'First assessment: later runs show here what moved.' }),
+        hist.length > 1 ? h('div', { style: 'display:flex;gap:10px;align-items:flex-end' }, hist.map(function (x) {
+          return h('div', { class: 'hcol' }, h('div', { class: 'hist' }, h('i', { style: 'height:' + Math.max(2, Math.round(x.score * 0.46)) + 'px', title: x.date + ': ' + x.score })), h('b', { class: 'num', text: String(x.score) }), h('span', { text: String(x.date).slice(5) }));
+        })) : null)));
+  }
+  sum.appendChild(h('p', { class: 'big', text: 'The ' + basis + ' can already fill ' + fc.covered + ' of the ' + plural(nF, 'business case field', 'business case fields') + ' and gives partial content for ' + fc.partial + ' more. The other ' + (fc.thin + fc.missing) + ' are thin or empty.' }));
+  if (meta.summary) sum.appendChild(h('p', { class: 'sec-lede', text: meta.summary }));
+  if (c) sum.appendChild(h('p', { class: 'sec-lede', text: 'The work still to do is roughly ' + c.days.remaining_low + ' to ' + c.days.remaining_high + ' person-days across ' + plural(nD - c.counts.status.done, 'open deliverable', 'open deliverables') + (c.plan.slack_days !== null ? ', with ' + plural(c.plan.slack_days, 'day', 'days') + ' between the last one and the gate' : '') + '.' }));
+  sum.appendChild(h('div', { class: 'sum-grid' },
+    h('div', { class: 'card' }, h('h3', { text: plural(nF, 'field', 'fields') + ', by how much the ' + basis + ' gives' }), bar(fc, READY, READY_WORD, 'Fields by readiness', 'ready')),
+    h('div', { class: 'card' }, h('h3', { text: plural(nF - fc.missing, 'field', 'fields') + ' with content, by how reliable it is' }), bar(qc, QUAL, QUAL_WORD, 'Fields by quality', 'qual')),
+    h('div', { class: 'card' }, h('h3', { text: 'Open deliverables, by work still to do' }), bar(ec, EFFORT, EFFORT_WORD, 'Deliverables by work left', 'effort'))));
+  if (c) {
+    var two = h('div', { class: 'two' });
+    two.appendChild(h('div', { class: 'card' }, h('h3', { text: 'Score by section' }), c.sections.map(function (s) {
+      return h('div', { class: 'sbar' }, h('span', { text: (s.ref ? s.ref + ' · ' : '') + s.name }), h('div', { class: 'track' }, h('i', { style: 'width:' + s.score + '%' })), h('b', { class: 'num', text: String(s.score) }));
+    })));
+    two.appendChild(h('div', { class: 'card' }, h('h3', { text: c.blockers.length ? plural(c.blockers.length, 'blocker', 'blockers') + ' to close before the gate' : 'No blocker' }),
+      h('p', { class: 'small muted', text: 'A blocker is a decision-critical field that is thin, missing or weak.' }),
+      c.blockers.length ? h('div', { class: 'chips' }, c.blockers.map(function (b) { var f = fById(b.id); return f ? h('a', { class: 'chip', href: '#f-' + slug(f.id) }, h('span', { class: 'w' }, b.section), b.name + ' – ' + b.why) : null; })) : null,
+      ch && (ch.up.length || ch.down.length) ? h('div', { class: 'col', style: 'margin-top:8px' }, h('h3', { text: 'What moved since ' + ch.since }),
+        h('ul', null, ch.up.concat(ch.down).slice(0, 12).map(function (m) { return h('li', null, (m.section ? m.section + ' ' : '') + m.name + ': ' + m.from.replace('/', ', ') + ' → ' + m.to.replace('/', ', ')); })),
+        ch.up.length + ch.down.length > 12 ? h('span', { class: 'small muted', text: 'and ' + (ch.up.length + ch.down.length - 12) + ' more.' }) : null) : null));
+    sum.appendChild(two);
+  }
+  sum.appendChild(h('div', { class: 'defs' },
+    h('div', { class: 'card' }, h('h3', { text: 'How much the ' + basis + ' gives' }),
+      h('div', { class: 'def' }, meter('covered'), h('span', { text: 'Enough to draft this now.' })),
+      h('div', { class: 'def' }, meter('partial'), h('span', { text: 'Real content exists and key parts are missing.' })),
+      h('div', { class: 'def' }, meter('thin'), h('span', { text: 'Mentioned or implied only.' })),
+      h('div', { class: 'def' }, meter('missing'), h('span', { text: 'Nothing usable yet.' }))),
+    h('div', { class: 'card' }, h('h3', { text: 'How reliable the content is' }),
+      h('div', { class: 'def' }, qual('sound'), h('span', { text: 'Measured, sourced or validated by its owner.' })),
+      h('div', { class: 'def' }, qual('unverified'), h('span', { text: 'Stated, with no measure, source or validation behind it yet.' })),
+      h('div', { class: 'def' }, qual('weak'), h('span', { text: 'Contradictory, out of date or not credible. The issue is named on the field.' })),
+      h('p', { class: 'small muted', text: 'Work left on a deliverable: light about ' + days.light.join(' to ') + ' days, medium ' + days.medium.join(' to ') + ', heavy ' + days.heavy.join(' to ') + '.' }))));
+
+  // ---- points
+  var pts = h('section', { class: 'sec', id: 'points' }, h('h2', { text: points.length ? plural(points.length, 'point', 'points') + ' to act on' : 'Points to act on' }),
+    points.length ? h('div', { class: 'pts' }, points.map(function (p) { return h('div', { class: 'card pt' }, h('b', { text: p.title || '' }), h('span', { text: p.text || '' })); }))
+      : h('p', { class: 'sec-lede', text: 'No points written yet. Add the five to seven things the team must settle first.' }));
+
+  // ---- plan
+  var cols = 'grid-template-columns: repeat(' + weeks + ', minmax(12px, 1fr))';
+  var wkInfo = c ? arr(c.plan.weeks) : [];
+  var groups = [], gSeen = {};
+  deliverables.forEach(function (d) { var g = d.group || ''; if (!gSeen[g]) { gSeen[g] = []; groups.push(g); } gSeen[g].push(d); });
+  var gantt = h('div', { class: 'gantt' },
+    h('div', { class: 'g-row g-head' }, h('span', { text: 'Deliverable' }), h('span', { text: 'Owner' }),
+      h('div', { class: 'g-track', style: cols }, Array.apply(null, Array(weeks)).map(function (_, i) {
+        var w = wkInfo[i] || {}; return h('span', { class: 'wk' + (w.over ? ' over' : ''), title: (w.starts ? 'starts ' + w.starts : '') + (w.load ? ', about ' + w.load + ' days of work' : ''), text: String(i + 1) });
+      })), h('span', { text: 'Due' }), h('span', { text: 'Status' }), h('span', { text: 'Work left' }), h('span', { text: 'Points' })));
+  groups.forEach(function (g) {
+    if (g) gantt.appendChild(h('div', { class: 'g-phase', text: g }));
+    gSeen[g].sort(function (a, b) { return a.week - b.week; }).forEach(function (d) {
+      var r = planRow[d.id] || {}, done = d.status === 'done';
+      gantt.appendChild(h('a', { class: 'g-row item', href: '#d-' + slug(d.id) }, h('span', null, d.name, arr(r.flags).length ? h('span', { class: 'flag', text: ' ⚠ ' + r.flags.join('; ') }) : null), h('span', { class: 'muted', text: d.owner || '—' }),
+        h('div', { class: 'g-track', style: cols, role: 'img', 'aria-label': 'Due ' + weekLabel(d) }, Array.apply(null, Array(weeks)).map(function (_, i) {
+          var on = i + 1 >= d.week && i + 1 <= d.week + d.weeks - 1; return h('span', { class: 'cell' + (on ? ' on ' + d.readiness + (done ? ' done' : '') : '') });
+        })), h('span', { class: 'num', text: r.due || weekLabel(d) }), h('span', { class: done ? 'muted' : '', text: d.status }), done ? h('span', { class: 'muted', text: '—' }) : effort(d.effort),
+        h('span', { class: 'num' + (done ? ' muted' : ''), text: done ? '—' : (r.gain !== undefined ? '+' + r.gain : '') })));
+    });
+  });
+  gantt.appendChild(h('div', { class: 'g-gate' }, h('span', { class: 'dia', 'aria-hidden': 'true' }), (meta.to_gate || 'Gate') + (meta.target_date ? ' · ' + meta.target_date : '')));
+  var wk = h('section', { class: 'sec', id: 'plan' }, h('h2', { text: 'The plan: what to do, by when' }),
+    h('p', { class: 'sec-lede', text: 'Each bar sits in the week the deliverable is due, coloured by how much of it the ' + basis + ' already gives. Points are what the deliverable can still add to the score. Select a row for the detail.' }),
+    h('div', { class: 'g-wrap' }, gantt),
+    c && c.plan.flags.length ? h('div', { class: 'warn-box', style: 'margin-top:0' }, h('b', { text: 'Plan flags' }), list(c.plan.flags, '')) : null,
+    meta.weeks_note ? h('p', { class: 'sec-lede', text: meta.weeks_note }) : null);
+
+  // ---- business case, field by field
+  var bc = h('section', { class: 'sec', id: 'business-case' }, h('h2', { text: 'The business case, field by field' }),
+    h('p', { class: 'sec-lede', text: 'For each field: what the ' + basis + ' gives and where it comes from, how reliable it is, the deliverables that must produce the rest, and what is still missing. Nothing is filled in where the documents are silent.' }));
+  sections.forEach(function (s) {
+    var fs = arr(s.fields), n = count(fs, 'readiness', READY);
+    var card = h('div', { class: 'card slide' }, h('div', { class: 'slide-h' }, h('span', { class: 'slide-n', text: s.ref ? String(s.ref) : '' }), h('h3', { text: s.name || '' }),
+      h('span', { class: 'tally', text: READY.filter(function (r) { return n[r]; }).map(function (r) { return n[r] + ' ' + r; }).join(' · ') })));
+    fs.forEach(function (f) {
+      var hasIssue = arr(f.issues).length > 0 || f.quality === 'weak';
+      card.appendChild(h('div', { class: 'el', id: 'f-' + slug(f.id), 'data-st': f.readiness, 'data-issue': hasIssue ? '1' : null },
+        h('div', { class: 'el-h' }, h('h4', null, f.name || '', f.weight >= 2 ? h('span', { class: 'wt', style: 'margin-left:6px', title: 'Decision-critical: counts double', text: 'x' + f.weight }) : null), meter(f.readiness), qual(f.quality)),
+        h('div', { class: 'col' }, h('span', { class: 'lab', text: 'What we have' }), h('span', { text: f.readiness === 'missing' ? 'Nothing.' : (f.have || '') }),
+          arr(f.from).length ? h('span', { class: 'small muted', text: 'Source: ' + arr(f.from).join('; ') }) : null, f.note ? h('span', { class: 'small muted', text: f.note }) : null),
+        h('div', { class: 'col' }, h('span', { class: 'lab', text: 'Produced by' }), f.produced_by.length ? h('div', { class: 'chips' }, f.produced_by.map(dChip))
+          : h('span', { class: 'muted', text: f.readiness === 'covered' ? 'No work needed.' : 'No deliverable is named for this field.' })),
+        h('div', { class: 'col' }, h('span', { class: 'lab', text: 'Still missing' }), list(f.missing, 'Nothing material.'),
+          arr(f.issues).length ? h('span', { class: 'lab', style: 'margin-top:6px', text: 'Quality issues' }) : null, arr(f.issues).length ? list(f.issues, '') : null)));
+    });
+    bc.appendChild(card);
+  });
+
+  // ---- deliverables
+  var dl = h('section', { class: 'sec', id: 'deliverables' }, h('h2', { text: 'The ' + plural(nD, 'deliverable', 'deliverables') }),
+    h('p', { class: 'sec-lede', text: 'The same assessment turned around: for each deliverable, what exists as a start, what is left to produce, and which fields depend on it.' }));
+  var grid = h('div', { class: 'dl-grid' });
+  deliverables.slice().sort(function (a, b) { return a.week - b.week; }).forEach(function (d) {
+    var r = planRow[d.id] || {};
+    grid.appendChild(h('div', { class: 'card dl', id: 'd-' + slug(d.id), 'data-st': d.readiness },
+      h('div', { class: 'dl-h' }, h('span', { class: 'slide-n', text: weekLabel(d) + (r.due ? ' · due ' + r.due : '') }), h('h3', { text: d.name || '' })),
+      h('div', { class: 'dl-tags' }, meter(d.readiness), d.status === 'done' ? h('span', { class: 'ql sound', text: 'Done' }) : effort(d.effort), d.own_section === false ? h('span', { class: 'nohome', text: 'No section of its own' }) : null),
+      h('p', { class: 'small muted', text: 'Owner: ' + (d.owner || 'not named') + ' · ' + d.status + (r.gain !== undefined && d.status !== 'done' ? ' · up to +' + r.gain + ' points' : '') + (arr(d.depends_on).length ? ' · needs ' + arr(d.depends_on).map(function (x) { return byId[x] ? byId[x].name : x; }).join(', ') : '') }),
+      h('div', { class: 'col' }, h('span', { class: 'lab', text: 'What we have' }), h('span', { text: d.have || 'Nothing.' }), arr(d.from).length ? h('span', { class: 'small muted', text: 'Source: ' + arr(d.from).join('; ') }) : null, d.note ? h('span', { class: 'small muted', text: d.note }) : null),
+      h('div', { class: 'col' }, h('span', { class: 'lab', text: 'Still to produce' }), list(d.missing, 'Nothing material.')),
+      h('div', { class: 'col' }, h('span', { class: 'lab', text: 'Feeds these fields' }), feeds[d.id].length ? h('div', { class: 'chips' }, feeds[d.id].map(fChip)) : h('span', { class: 'muted', text: 'No field of the business case.' }))));
+  });
+  dl.appendChild(grid);
+
+  // ---- fit between template and roadmap
+  var homeless = deliverables.filter(function (d) { return d.own_section === false || feeds[d.id].length === 0; });
+  var orphans = fields.filter(function (f) { return f.suggested_home || (f.produced_by.length === 0 && f.readiness !== 'covered'); });
+  var fit = h('section', { class: 'sec', id: 'fit' }, h('h2', { text: 'Where the template and the plan do not line up' }),
+    h('p', { class: 'sec-lede', text: plural(homeless.length, 'deliverable has', 'deliverables have') + ' no section of their own in the business case, and ' + plural(orphans.length, 'field has', 'fields have') + ' no deliverable named for them. Settle both, so nobody produces work with nowhere to land.' }));
+  if (homeless.length) fit.appendChild(h('div', null, h('h3', { text: 'Deliverables with no section of their own' }), h('div', { class: 't-wrap', style: 'margin-top:8px' }, h('table', null,
+    h('thead', null, h('tr', null, h('th', { text: 'Deliverable' }), h('th', { text: 'Where it surfaces today' }), h('th', { text: 'Suggestion' }))),
+    h('tbody', null, homeless.map(function (d) {
+      return h('tr', null, h('td', null, dChip(d.id)), h('td', { text: d.surfaces || (feeds[d.id].length ? 'Indirectly, in ' + feeds[d.id].map(function (f) { return f.name; }).join(', ') + '.' : 'Nowhere in the business case.') }), h('td', { text: d.suggestion || '' }));
+    }))))));
+  if (orphans.length) fit.appendChild(h('div', null, h('h3', { text: 'Fields with no deliverable' }), h('div', { class: 't-wrap', style: 'margin-top:8px' }, h('table', null,
+    h('thead', null, h('tr', null, h('th', { text: 'Field' }), h('th', { text: 'Suggested home' }))),
+    h('tbody', null, orphans.map(function (f) { return h('tr', null, h('td', null, fChip(f)), h('td', { text: f.suggested_home || 'To be agreed with the sponsor.' })); }))))));
+  if (meta.fit_note) fit.appendChild(h('p', { class: 'sec-lede', text: meta.fit_note }));
+
+  var foot = h('footer', null,
+    c ? h('p', null, h('b', { text: 'How the score is computed. ' }), c.formula + ' Fields marked x2 are decision-critical and count double.') : null,
+    h('p', null, h('b', { text: 'How this was built. ' }), meta.method_note || 'Each field and each deliverable was judged against the documents listed at the top only.'),
+    h('p', null, h('b', { text: 'What it does not know. ' }), meta.limits_note || 'Documents that were not provided were not read. Effort sizes are indicative.'));
+
+  // header, then the sticky nav, then the sections
+  var body = h('div', { class: 'wrap' });
+  [sum, pts, wk, bc, dl, fit, foot].forEach(function (s) { body.appendChild(s); });
+  app.appendChild(wrap);
+  app.appendChild(nav);
+  app.appendChild(body);
+
+  // ---- filter and in-page links
+  var btns = [].slice.call(flt.querySelectorAll('button')), current = 'all';
+  function apply(f) {
+    current = f;
+    btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-f') === f)); });
+    [].forEach.call(document.querySelectorAll('.el[data-st]'), function (n) { n.hidden = !(f === 'all' || (f === 'issues' ? n.getAttribute('data-issue') === '1' : n.getAttribute('data-st') === f)); });
+    [].forEach.call(document.querySelectorAll('.dl[data-st]'), function (n) { n.hidden = !(f === 'all' || f === 'issues' || n.getAttribute('data-st') === f); });
+    [].forEach.call(document.querySelectorAll('.slide'), function (s) { s.hidden = !s.querySelector('.el:not([hidden])'); });
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { var f = b.getAttribute('data-f'); apply(f === current ? 'all' : f); }); });
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) return;
+    ev.preventDefault();
+    if (t.hidden || (t.closest && t.closest('[hidden]'))) apply('all');
+    t.scrollIntoView({ block: 'start' });
+    if (t.classList.contains('el') || t.classList.contains('dl')) { t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); }
+  });
+})();
+</script>
+</body>
+</html>

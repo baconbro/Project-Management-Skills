@@ -31,7 +31,7 @@ Load this to send the user to the right skill. Rules, in order:
 | `procurement-management` | discipline | cross-cutting | Make-or-buy, statement of work, RFI/RFQ/RFP, vendor selection, contract type, supplier performance, contract closure | — |
 | `resource-management` | discipline | cross-cutting | Roles, staffing, team charter, capacity vs allocation, leveling, onboarding and release | `capacity_check.py` |
 | `project-charter` | artifact | initiation | The charter that authorizes the project and names sponsor and PM | — |
-| `business-case` | artifact | initiation | Options vs do-nothing, benefits, NPV/IRR/ROI/payback, funding decision | `roi_npv.py` |
+| `business-case` | artifact | initiation | Readiness map with a score out of 100 and a dated plan; options research and analysis; benefits; NPV/IRR/ROI/payback; funding decision | `readiness_map.py`, `roi_npv.py` |
 | `scope-and-requirements` | artifact | planning | Requirements (MoSCoW, acceptance tests), scope statement, traceability matrix, scope validation | — |
 | `work-breakdown-structure` | artifact | planning | Decompose scope into work packages (100% rule), WBS dictionary, budget by weight | `wbs_validate.py` |
 | `estimation` | artifact | planning | Analogous, parametric, three-point/PERT, story points, planning poker; P50/P80 and reserve | `pert_estimate.py` |
@@ -120,7 +120,8 @@ baseline must be replaced by a full re-plan.
 | "We keep making the same mistakes" | Lessons captured but not actioned | `lessons-learned` | Assign owners and dates to each lesson |
 | "Is this still worth doing?" | Benefits or costs moved | `business-case`, then `project-closure` if stopping | Re-run the appraisal with the current forecast |
 | "What are our options, and what would each cost?" | Options not researched or not evidenced | `business-case` | Desk-research the options into a sourced long list, then shortlist |
-| "Our outline was approved; what is left for the business case?" | Outline approved at an earlier gate, full case due at the next | `project-initiation`, then `business-case` | Build the readiness map: rate each field of the case against the outline |
+| "Our outline was approved; what is left for the business case?" | Outline approved at an earlier gate, full case due at the next | `business-case` | Hand over the outline and supporting documents; get the readiness map: score out of 100, gaps and a dated plan |
+| "Here is new content for the business case" | The team produced missing content | `business-case` | Run the readiness map again on the new documents; read what moved and the updated plan |
 
 ## Tie-breaks for shared triggers
 

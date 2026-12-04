@@ -2,11 +2,10 @@
 name: project-initiation
 description: >-
   Takes a project from idea to planning-ready: problem and sponsor, business case,
-  delivery approach, signed charter, stakeholders, an initiation gate and the kickoff; maps
-  how far an approved outline already covers the business case. Use when starting a new
-  project or asking what is still missing before planning or before the business case gate.
+  delivery approach, signed charter, stakeholders, an initiation gate and the kickoff. Use
+  when starting a new project or asking what is still missing before planning can begin.
 metadata:
-  version: 1.2.0
+  version: 1.3.0
   category: phase
   phase: initiation
   related: [senior-pm, project-charter, business-case, stakeholder-management, project-planning, meeting-management]
@@ -35,9 +34,9 @@ within 6 months of launch, benefit owner Priya Nair), a hybrid approach, charter
   ordered path to an authorized, planning-ready project.
 - The user has fragments (an idea, a keen sponsor, a draft charter) and wants to know what is
   still missing before planning can begin.
-- An outline (a project brief, a mandate, a "6-pager") was approved at an earlier gate and the
-  full business case is due at the next one: the user wants to see what the outline already
-  covers and where the work is.
+- Do NOT use this to turn an approved outline into the full business case — use
+  `business-case`: it maps the outline onto the case, scores it out of 100 and plans the
+  remaining work in its readiness map.
 - The user must prepare or hold the initiation gate, or decide what the kickoff covers and what
   goes in the deck.
 - A project is already running but skipped initiation (no signed charter, no agreed objective):
@@ -73,8 +72,8 @@ within 6 months of launch, benefit owner Priya Nair), a hybrid approach, charter
   about 5,000 a month).
 - A candidate benefit owner in the business who will still be accountable after the project
   closes.
-- If an outline was approved at an earlier gate: the outline, the business case template the
-  approver expects, and the roadmap of initiation deliverables with their weeks, if one exists.
+- If an outline was approved at an earlier gate: the outline and whatever supports it, to
+  hand to `business-case` in step 2.
 - Hard constraints (deadline, budget ceiling, regulation, technology) and the organization's
   governance: who approves investments and projects, the discount rate, gate rules and the PM's
   usual authority.
@@ -87,15 +86,14 @@ nobody can name the metric or where it is measured, that is the first gap to clo
    size, the outcome wanted, the candidate sponsor and the route: full initiation for a new
    project, a re-check for a new phase, or the compressed route for a running project that
    skipped initiation (`references/initiation-checklist.md`, section 7). Open a copy of
-   `assets/initiation-gate-record.md` and enter the project, route, sponsor and PM. If an
-   outline was approved at an earlier gate, also build the readiness map with
-   `references/outline-readiness-map.md`: link every field of the business case to the
-   deliverables that feed it, rate each against the outline (covered, partial, thin or
-   missing), size the work left, and fill a copy of `assets/readiness-map-template.html`
-   (Helios: `assets/readiness-map-sample.html`). *Done: one named sponsor has agreed to take
-   the case forward, the problem has a number, the route is recorded, and, where an outline
-   exists, the sponsor has seen the readiness map and its kick-off points.*
-2. **Justify the investment with `business-case`.** Compare at least three options including
+   `assets/initiation-gate-record.md` and enter the project, route, sponsor and PM. *Done: one
+   named sponsor has agreed to take the case forward, the problem has a number, and the route
+   is recorded.*
+2. **Justify the investment with `business-case`.** Give it the outline approved at the
+   earlier gate, if there is one, and every supporting document: it maps them onto the case
+   and returns a readiness map with a score out of 100, the gaps and a dated plan, and it
+   re-renders that map each time new content arrives
+   (`.claude/skills/business-case/references/readiness-map.md`). Compare at least three options including
    do-nothing (do-minimum is a separate option) on the same criteria and cashflow basis, and
    appraise them; on the Helios sample,
    `python .claude/skills/business-case/scripts/roi_npv.py .claude/skills/business-case/assets/cashflows-options-sample.csv --all`
@@ -161,8 +159,8 @@ nobody can name the metric or where it is measured, that is the first gap to clo
 
 ## Quality checklist
 - [ ] One sponsor with funding authority and one PM are named in the charter and the gate record.
-- [ ] Where an outline was approved earlier, a readiness map rates every business case field
-      and every deliverable against it, and each field has a deliverable that produces it.
+- [ ] The latest readiness map of the business case shows no blocker, or the sponsor has
+      accepted each remaining one in writing.
 - [ ] The business case compares at least three options, including do-nothing, on the same
       basis, and its funding decision names the approver, conditions and date (or a waiver of
       the case names who waived it and why).
@@ -209,14 +207,6 @@ nobody can name the metric or where it is measured, that is the first gap to clo
   invite from the register, pre-reads, a 60-minute content agenda tied to the deck, variants
   (small team, agile liftoff, large programme, remote), what a kickoff may and may not decide,
   the split with `meeting-management`, and the Helios kickoff of 2026-04-07.
-- `references/outline-readiness-map.md` — the outline-to-business-case readiness map: the three
-  inputs, the rating and sizing scales, checking the fit between the business case template
-  and the roadmap, the kick-off points, the data block of the page, and the Helios example.
-- `assets/readiness-map-template.html` — the readiness map as one self-contained page: replace
-  its data block and it counts the ratings, sizes the work and draws the weeks. It ships with
-  the 32 fields of the gate deck and a default list of 14 deliverables.
-- `assets/readiness-map-sample.html` — the Helios readiness map: a two-page outline against the
-  gate deck and a five-week roadmap.
 - `assets/initiation-gate-record.md` — fill-in gate record (`<placeholders>`): header,
   delivery-approach decision, the 24 items with status and evidence, waivers, verdict and
   conditions, the initiation pack for planning, and sign-off.

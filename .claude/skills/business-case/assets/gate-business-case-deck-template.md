@@ -120,6 +120,6 @@ architecture · whole-life cost by year · benefit quantification.>
 | 12 Project budget | Budget | `business-case` (whole-life cost and the appraisal from `roi_npv.py`) |
 | 13 Decision | Approvals requested | `business-case` (the decision record) |
 
-When an outline of the case was approved at an earlier gate, the readiness map in
-`project-initiation` rates each of these 32 fields against that outline and shows where the
-work is.
+The readiness map of this skill rates each of these 32 fields against the documents received
+so far, scores the case out of 100 and plans the work that is left; run it with
+`.claude/skills/business-case/scripts/readiness_map.py`.
