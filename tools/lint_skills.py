@@ -37,6 +37,10 @@ Checks per skill (.claude/skills/<name>/SKILL.md):
      and phase agree with metadata.category and metadata.phase.
  11. Every CSV under assets/ is UTF-8 and has the same number of cells on every row as its
      header (catches an unquoted comma inside a cell).
+ 12. Every plugin agent (agents/<name>.md at the repository root) has frontmatter whose name
+     equals the file name, a description, and a body.
+ 13. Every HTML asset is self-contained (no network loads or calls); its data block is valid
+     JSON, and a *-sample.html equals its *-template.html outside the data block.
 
 Usage:
     python tools/lint_skills.py            # lint .claude/skills relative to cwd
@@ -49,6 +53,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import os
 import re
 import subprocess
@@ -501,7 +506,69 @@ def lint(skills_dir: str, run_scripts: bool = True):
                 if phase != str(md.get("phase")):
                     errors.append(f"[README.md] row {sname}: phase {phase!r} != metadata.phase {md.get('phase')!r}")
 
-    print(f"Linted {len(parsed)} skills in {skills_dir}" + ("" if yaml else " (PyYAML not installed: using minimal frontmatter parser)"))
+    # 12. plugin agents: agents/<name>.md at the repository root
+    root = os.path.dirname(os.path.dirname(os.path.abspath(skills_dir)))
+    agents_dir = os.path.join(root, "agents")
+    n_agents = 0
+    for fname in sorted(os.listdir(agents_dir)) if os.path.isdir(agents_dir) else []:
+        if not fname.endswith(".md"):
+            continue
+        n_agents += 1
+        tag = f"[agents/{fname}]"
+        text = read_utf8(os.path.join(agents_dir, fname), errors, tag)
+        if text is None:
+            continue
+        fm_lines, body_lines = split_frontmatter(text)
+        if fm_lines is None:
+            errors.append(f"{tag} has no frontmatter block")
+            continue
+        try:
+            fm = parse_frontmatter(fm_lines)
+        except Exception as exc:
+            errors.append(f"{tag} frontmatter does not parse: {exc}")
+            continue
+        aname, adesc = str(fm.get("name") or ""), str(fm.get("description") or "")
+        if aname != fname[:-3]:
+            errors.append(f"{tag} frontmatter name '{aname}' != file name '{fname[:-3]}'")
+        if not NAME_RE.match(aname):
+            errors.append(f"{tag} name '{aname}' is not valid kebab-case")
+        if not adesc:
+            errors.append(f"{tag} missing description")
+        elif len(adesc) > 1024 or "<" in adesc or ">" in adesc:
+            errors.append(f"{tag} description exceeds 1024 chars or contains angle brackets")
+        if not "".join(body_lines).strip():
+            errors.append(f"{tag} has no body (the agent's instructions)")
+
+    # 13. HTML assets load nothing from the network; a *-sample.html is its *-template.html
+    # with only the data block changed, and both data blocks are valid JSON
+    data_re = re.compile(r"(<!-- DATA START.*?-->\s*<script[^>]*>)(.*?)(</script>\s*<!-- DATA END -->)", re.S)
+    for name in skills:
+        assets_dir = os.path.join(skills_dir, name, "assets")
+        pages = sorted(f for f in os.listdir(assets_dir) if f.endswith(".html")) if os.path.isdir(assets_dir) else []
+        shells = {}
+        for fname in pages:
+            tag = f"[{name}] assets/{fname}"
+            text = read_utf8(os.path.join(assets_dir, fname), errors, tag)
+            if text is None:
+                continue
+            if re.search(r"""(?:src|href)\s*=\s*["'](?:https?:)?//|url\(\s*["']?(?:https?:)?//|@import|\bfetch\s*\(|XMLHttpRequest""", text):
+                errors.append(f"{tag} loads or calls something over the network; keep the page self-contained")
+            m = data_re.search(text)
+            if m:
+                try:
+                    json.loads(m.group(2))
+                except ValueError as exc:
+                    errors.append(f"{tag} data block is not valid JSON: {exc}")
+                shells[fname] = text[:m.start(2)] + text[m.end(2):]
+        for fname in pages:
+            if fname.endswith("-sample.html"):
+                twin = fname[:-len("-sample.html")] + "-template.html"
+                if twin in shells and fname in shells and shells[twin] != shells[fname]:
+                    errors.append(f"[{name}] assets/{fname} differs from assets/{twin} outside the data block; "
+                                  "rebuild the sample from the template")
+
+    print(f"Linted {len(parsed)} skills" + (f" and {n_agents} agent(s)" if n_agents else "") + f" in {skills_dir}"
+          + ("" if yaml else " (PyYAML not installed: using minimal frontmatter parser)"))
     for w in warnings:
         print(f"  warning: {w}")
     for e in errors:

@@ -6,7 +6,7 @@ description: >-
   action; holds the PM glossary and a worked example. Use when unsure where to start,
   asking for general PM help, or asking whether a project is on track.
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   category: orchestrator
   phase: cross-cutting
   related: [project-initiation, project-planning, project-delivery, project-closure, risk-management, agile-delivery]

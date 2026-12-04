@@ -9,10 +9,15 @@ works in Claude Code, Claude Desktop and Web, Cowork, Codex and other AI agents.
 
 **What's inside**
 - **27 skills** that link to each other.
+- **1 research agent**, `options-researcher`, which desk-researches the options for a business
+  case and returns a sourced long list (Claude Code and Cowork).
 - **11 helper scripts**: dependency-free Python that does the arithmetic (NPV, PERT,
   critical path, earned value, Monte Carlo and more).
 - **100+ templates and filled samples** that you can copy.
 - **60+ reference guides**.
+- **A readiness map** for projects that had an outline approved at an earlier gate: one
+  self-contained page that shows which fields of the business case the outline already covers
+  and where the work is.
 - **One worked example**, "Helios", that runs through every skill.
 - **Tooling**: a linter, a script test harness and CI that keep the catalog consistent.
 
@@ -53,10 +58,14 @@ Claude Code discovers skills in `.claude/skills/` in the directory where you sta
 every parent directory up to the repository root, and invokes them as `/senior-pm`. Do not
 combine this with the plugin in the same repository, or each skill loads twice.
 
-**What the plugin contains and runs.** Everything is text: `SKILL.md` instructions, Markdown
-references, CSV and Markdown templates, and standard-library Python scripts that run locally on
-the files you give them. There are no hooks, MCP servers, executables or network calls, and
-nothing is sent anywhere.
+**What the plugin contains and runs.** Everything is text: `SKILL.md` instructions, one agent
+definition, Markdown references, CSV, Markdown and HTML templates, and standard-library Python
+scripts that run locally on the files you give them. There are no hooks, MCP servers or
+executables, and no file in the plugin makes a network call: the scripts work offline and the
+HTML readiness map loads nothing from the network. The only web access is Claude's own: when
+you ask for desk research on the options of a business case, the `business-case` skill and
+the `options-researcher` agent tell Claude to use its web search and to keep your
+organization's confidential details out of the queries. The agent cannot edit files.
 
 ## Quick start
 
@@ -118,7 +127,7 @@ python .claude/skills/risk-register/scripts/risk_score.py .claude/skills/risk-re
 | Tier | Skill | Phase | What it does | Helper script | Triggers when you say… |
 |---|---|---|---|---|---|
 | 0 · Orchestrator | `senior-pm` | cross-cutting | Triages the project's stage and health, keeps a project-state canvas, recommends waterfall, agile or hybrid, routes to the right skill, and holds the PM glossary and the Helios walkthrough | — | "where do I start", "is my project on track", "waterfall or agile" |
-| 1 · Lifecycle | `project-initiation` | initiation | Takes an idea to a planning-ready project: business case, delivery approach, signed charter, stakeholders, an initiation gate with a recorded verdict, and the kickoff | — | "start a new project", "initiation gate", "what should the kickoff cover" |
+| 1 · Lifecycle | `project-initiation` | initiation | Takes an idea to a planning-ready project: business case, delivery approach, signed charter, stakeholders, an initiation gate with a recorded verdict, and the kickoff. Where an outline was approved at an earlier gate, maps how far it already covers the business case | — | "start a new project", "initiation gate", "what does our outline still lack for the business case" |
 | 1 · Lifecycle | `project-planning` | planning | Builds the integrated plan and baseline in one ordered pass (scope, WBS, make-or-buy, estimates, staffing, schedule, risk, quality, cost, communications, change control) and reconciles the parts for one approval | — | "project management plan", "set the baseline", "reconcile the plan" |
 | 1 · Lifecycle | `project-delivery` | delivery | Runs a baselined project day to day: tracks progress, accepts deliverables, keeps one issue/action/decision/dependency log, escalates, and sets an interim baseline for a running project that has none | `issue_log_check.py` | "track progress against the baseline", "log an issue", "project already running with no baseline" |
 | 1 · Lifecycle | `project-closure` | closure | Gets formal acceptance, hands over to operations, disposes of open items and contracts, reconciles final cost, and runs the post-project review and closure report, including for a cancelled project | — | "close the project", "handover to operations", "cancel the project" |
@@ -132,7 +141,7 @@ python .claude/skills/risk-register/scripts/risk_score.py .claude/skills/risk-re
 | 2 · Discipline | `agile-delivery` | delivery | Runs the backlog, stories, sprints, velocity and burnup, forecasts a release as a range with a cut line, and maps story points onto hybrid baselines | `velocity_forecast.py` | "plan the next sprint", "how many sprints are left", "user stories" |
 | 2 · Discipline | `procurement-management` | cross-cutting | Covers make-or-buy, statements of work, RFI/RFQ/RFP, weighted vendor scoring, contract type and risk allocation, then vendor performance, acceptance and closure | — | "make or buy", "statement of work", "my vendor is late" |
 | 3 · Artifact | `project-charter` | initiation | Writes the charter that authorizes the project, with SMART objectives, PM authority, boundaries and cancellation criteria, and checks the sponsor's sign-off | — | "project charter", "project brief", "cancellation criteria" |
-| 3 · Artifact | `business-case` | initiation | Builds the investment case: options against do-nothing, benefits with owners, whole-life cost, NPV/IRR/ROI/payback, sensitivity and the funding decision | `roi_npv.py` | "business case", "NPV", "IRR", "do-nothing option" |
+| 3 · Artifact | `business-case` | initiation | Builds the investment case: desk research of the options with sourced evidence, options against do-nothing, benefits with owners, whole-life cost, NPV/IRR/ROI/payback, sensitivity and the funding decision; as a document or a gate deck | `roi_npv.py` | "business case", "research the options", "NPV", "do-nothing option" |
 | 3 · Artifact | `scope-and-requirements` | planning | Elicits requirements with MoSCoW priorities and acceptance tests, writes the scope statement, builds the traceability matrix, and runs scope validation | — | "requirements gathering", "scope statement", "is this in scope" |
 | 3 · Artifact | `work-breakdown-structure` | planning | Decomposes scope into work packages (100% rule) with a WBS dictionary, validates and rolls up weights, and exports the packages for estimation | `wbs_validate.py` | "WBS", "work packages", "100% rule" |
 | 3 · Artifact | `estimation` | planning | Estimates with analogous, parametric, PERT, story-point and Delphi techniques, gives P50/P80/P90 commit levels, and runs a PERT-Beta simulation | `pert_estimate.py` | "estimate", "three-point", "P80", "planning poker" |
@@ -255,6 +264,7 @@ For a recommendation based on your project, ask **`senior-pm`**. Its
 └── scripts/*.py        # dependency-free helpers, run on demand
 .claude-plugin/plugin.json       # the plugin manifest: name, version, where the skills are
 .claude-plugin/marketplace.json  # lets Claude Code install the plugin from this repository
+agents/options-researcher.md     # the plugin's research agent (Claude Code and Cowork)
 tools/lint_skills.py    # checks the catalog's conventions
 tools/test_scripts.py   # tests every helper script against its sample and the I/O contract
 tools/build_zips.py     # builds the plugin ZIP and one ZIP per skill into dist/
@@ -292,6 +302,9 @@ uses. Without it the linter falls back to a minimal parser and says so.
   catches an unquoted comma inside a cell.
 - The skill descriptions stay inside Claude Code's skill-listing budget (a warning above 350
   characters per skill or 8,000 for the catalog).
+- Every plugin agent has a name that equals its file name, a description and a body.
+- Every HTML asset is self-contained, its data block is valid JSON, and a sample page equals
+  its template outside the data block.
 - Every script's `--help` runs.
 
 **The test harness** runs each script in these ways and checks the result:

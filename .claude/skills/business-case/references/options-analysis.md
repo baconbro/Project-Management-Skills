@@ -2,8 +2,10 @@
 
 A credible business case compares **at least three** options so the recommendation is a
 choice, not a foregone conclusion. Do-nothing, do-minimum and the recommended option are three
-*different* options — never merge the first two to make the count. The examples use the sample
-Helios project (a fictional customer self-service portal used throughout this catalog).
+*different* options — never merge the first two to make the count. The options compared here
+are the shortlist from the desk research in `options-research.md`, which also holds the
+evidence behind each figure. The examples use the sample Helios project (a fictional customer
+self-service portal used throughout this catalog).
 
 ## The mandatory options
 - **Do nothing (the baseline).** The status quo: what happens if the organization invests
@@ -41,8 +43,10 @@ affordability checks, but a small option with a high ROI is not automatically th
 the money.
 
 ## Worked example (Helios)
-Cashflows incremental to do-nothing, five-year appraisal, 10% discount rate (the data is in
-`assets/cashflows-options-sample.csv`; run it with `--all` to reproduce the figures):
+The four options are the ones shortlisted from eight candidates in
+`assets/options-long-list-sample.csv`. Cashflows incremental to do-nothing, five-year
+appraisal, 10% discount rate (the data is in `assets/cashflows-options-sample.csv`; run it
+with `--all` to reproduce the figures):
 
 | Option                | Description                                                    | Whole-life cost | NPV @ 10%  | IRR    | ROI (undisc.) | Payback (undisc.) |
 |-----------------------|----------------------------------------------------------------|-----------------|------------|--------|---------------|-------------------|

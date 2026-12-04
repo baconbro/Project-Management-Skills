@@ -33,6 +33,10 @@ do-nothing's rising cost>. **Discount rate:** <rate> (<source: finance hurdle ra
 
 **Recommended option:** <which, and why it wins on NPV and the non-financial criteria>.
 
+**Evidence:** <where the options long list is kept (a copy of
+`.claude/skills/business-case/assets/options-long-list-template.csv`), how many candidates were
+researched, which were rejected and why, and which figures are still assumptions>.
+
 ## 5. Benefits and dis-benefits
 See `.claude/skills/business-case/references/benefits.md`. Every benefit has a baseline, a target,
 a realisation date and a benefit owner. Keep the full list in a copy of

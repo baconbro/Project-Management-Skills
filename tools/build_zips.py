@@ -5,7 +5,8 @@ Writes into dist/ (or the directory given with --out):
 
   project-management-skills-plugin.zip
       The whole plugin in the standard plugin layout that every surface documents:
-      .claude-plugin/plugin.json, skills/<name>/SKILL.md, LICENSE, README.md.
+      .claude-plugin/plugin.json, skills/<name>/SKILL.md, agents/<name>.md, LICENSE,
+      README.md.
       Use it with Customize > Plugins > Add > Upload plugin, or `claude --plugin-dir`.
       (The repository keeps the skills under .claude/skills/ and points the manifest at
       them; the ZIP moves them to skills/ and drops that pointer, so it does not depend on
@@ -29,6 +30,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS = os.path.join(ROOT, ".claude", "skills")
+AGENTS = os.path.join(ROOT, "agents")
 MANIFEST = os.path.join(ROOT, ".claude-plugin", "plugin.json")
 SKIP_DIRS = {"__pycache__"}
 SKIP_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
@@ -93,8 +95,14 @@ def main(argv=None):
             for full, rel in skill_files(os.path.join(SKILLS, skill)):
                 add(zf, f"skills/{skill}/{rel}", path=full)
                 count += 1
+        agents = []
+        if os.path.isdir(AGENTS):
+            for full, rel in skill_files(AGENTS):
+                if rel.endswith(".md"):
+                    add(zf, f"agents/{rel}", path=full)
+                    agents.append(rel)
     print(f"{os.path.relpath(plugin_zip, ROOT)}: {len(skills)} skills, {count} skill files, "
-          f"{os.path.getsize(plugin_zip) // 1024} KiB")
+          f"{len(agents)} agent(s), {os.path.getsize(plugin_zip) // 1024} KiB")
 
     # 2. one ZIP per skill, holding the skill folder itself
     for skill in skills:
