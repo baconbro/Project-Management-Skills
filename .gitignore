@@ -11,3 +11,6 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Build output of tools/build_zips.py
+dist/

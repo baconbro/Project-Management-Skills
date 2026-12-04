@@ -32,17 +32,7 @@ jobs:
         run: python tools/test_scripts.py
       - name: Build the ZIPs
         run: |
-          set -euo pipefail
-          rm -rf dist && mkdir -p dist/skills
-          # One ZIP per skill. The ZIP holds the skill folder itself (risk-register/SKILL.md ...),
-          # which is what Claude.ai's "Upload a skill" expects.
-          (cd .claude/skills && for d in */; do
-            n="${d%/}"
-            zip -qr "../../dist/skills/$n.zip" "$n" -x '*/__pycache__/*' '*.pyc'
-          done)
-          # The whole plugin folder, for "Upload plugin" and `claude --plugin-url`.
-          zip -qr dist/project-management-skills-plugin.zip .claude-plugin .claude LICENSE README.md \
-            -x '*/__pycache__/*' '*.pyc'
+          python tools/build_zips.py
           ls -l dist dist/skills
       - name: Keep the ZIPs as a workflow artifact
         uses: actions/upload-artifact@v4
@@ -54,6 +44,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            dist/project-management-skills-plugin.zip dist/skills/*.zip \
-            --title "Project Management Skills $GITHUB_REF_NAME" --generate-notes
+          # A release made on GitHub's "Draft a new release" page already exists when this
+          # runs, so attach the files to it; otherwise create the release.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --clobber \
+              dist/project-management-skills-plugin.zip dist/skills/*.zip
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              dist/project-management-skills-plugin.zip dist/skills/*.zip \
+              --title "Project Management Skills $GITHUB_REF_NAME" --generate-notes
+          fi
